@@ -3,6 +3,7 @@ using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using TempDesk.Models;
@@ -83,7 +84,12 @@ public sealed class WindowsIntegrationTests : TempFolder
             Assert.Equal(5, Read().Image!.PixelWidth);
 
             Clipboard.SetText("{\"ok\":true}");
-            Assert.True(OpenClipboard(0));
+            using var owner = new HwndSource(new HwndSourceParameters("Clipboard lock")
+            {
+                ParentWindow = new nint(-3), // HWND_MESSAGE
+                WindowStyle = 0
+            });
+            Assert.True(OpenClipboard(owner.Handle));
             Task<ClipboardContent> pending;
             try
             {
