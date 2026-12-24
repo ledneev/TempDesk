@@ -8,3 +8,4 @@
 *.xlsx binary
 *.docx binary
 *.zip binary
+docs/third-party/*.txt text eol=lf -whitespace
