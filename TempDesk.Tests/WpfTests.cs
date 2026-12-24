@@ -105,7 +105,29 @@ public sealed class WpfTests : TempFolder
         Assert.True(main.Model.CanClean);
         await main.Model.PinCommand.ExecuteAsync(main.Model.Files[0]);
         Assert.True(main.Model.Files[0].Pinned);
-        Assert.Equal(1, storage.Finish(true).Deleted);
+        var temporary = main.Model.Files[1].File.Path;
+        var pinned = main.Model.Files[0].File.Path;
+        bool hidden = false, closed = false;
+        main.HiddenToTray += () => hidden = true;
+        main.Closed += (_, _) => closed = true;
+        main.TrayAvailable = true;
+        main.Model.UpdateSettings(Defaults with { CloseToTray = true, WarnOnExit = false });
+        main.Close();
+        Assert.True(hidden);
+        Assert.False(closed);
+        Assert.True(File.Exists(temporary));
+        Assert.True(File.Exists(pinned));
+
+        // Exercise the same exit path as the tray, without activating a real
+        // foreground window or prompting a developer for input.
+        main.ShowInTaskbar = false;
+        main.ShowActivated = false;
+        main.Opacity = 0;
+        main.Show();
+        await main.ExitAsync();
+        Assert.True(closed);
+        Assert.False(File.Exists(temporary));
+        Assert.True(File.Exists(pinned));
         Assert.Equal("source", File.ReadAllText(source));
         Assert.Single(storage.List());
     }
