@@ -56,7 +56,7 @@
                         <DockPanel>
                             <UniformGrid Rows="1" IsItemsHost="True" DockPanel.Dock="Top" KeyboardNavigation.TabNavigation="Once"/>
                             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="2,20,2,12">
-                                <ContentPresenter ContentSource="SelectedContent"/>
+                                <ContentPresenter ContentSource="SelectedContent" TextElement.Foreground="{DynamicResource InkBrush}"/>
                             </ScrollViewer>
                         </DockPanel>
                     </ControlTemplate>
