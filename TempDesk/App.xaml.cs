@@ -13,6 +13,9 @@ namespace TempDesk;
 
 public partial class App : Application
 {
+    // Choose a single DPI context before WPF or the notification icon creates an HWND.
+    static App() => System.Windows.Forms.Application.SetHighDpiMode(System.Windows.Forms.HighDpiMode.PerMonitorV2);
+
     private SingleInstance? _instance;
     private FileStorageService? _storage;
     private SettingsService? _settings;
