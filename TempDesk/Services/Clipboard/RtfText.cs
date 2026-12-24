@@ -17,7 +17,8 @@ internal static partial class RtfText
     {
         if (bytes is null || bytes.Length > 16 * 1024 * 1024 || !bytes.AsSpan().StartsWith(@"{\rtf"u8))
             return null;
-        string input = Encoding.Latin1.GetString(bytes).TrimEnd('\0');
+        int terminator = Array.IndexOf(bytes, (byte)0);
+        string input = Encoding.Latin1.GetString(bytes, 0, terminator < 0 ? bytes.Length : terminator);
         var colors = new List<string?> { null };
         int table = input.IndexOf(@"{\colortbl", StringComparison.Ordinal);
         if (table >= 0 && input.IndexOf('}', table) is int end && end > table)

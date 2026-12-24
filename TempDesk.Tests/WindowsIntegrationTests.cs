@@ -120,6 +120,17 @@ public sealed class WindowsIntegrationTests : TempFolder
     }
 
     [Fact]
+    public void NativeTextStopsAtTheFirstTerminatorEvenWithTrailingAllocationPadding()
+    {
+        const string visible = "ĀΩЮファイル🔥";
+        const string padded = visible + "\0unrelated\0\0";
+        Assert.Equal(visible, ClipboardService.ReadUnicode(Encoding.Unicode.GetBytes(padded)));
+        Assert.Equal(visible, ClipboardService.ReadUnicode(Encoding.Unicode.GetBytes(visible)));
+        Assert.Equal(visible, ClipboardService.Utf8(Encoding.UTF8.GetBytes(padded)));
+        Assert.Equal(visible, ClipboardService.Utf8(Encoding.UTF8.GetBytes("\uFEFF" + visible)));
+    }
+
+    [Fact]
     public Task FileDropContainsRealWindowsHDropPathsAndCopyEffect() => Sta(() =>
     {
         using var storage = new FileStorageService(Defaults, State);

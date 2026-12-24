@@ -12,7 +12,14 @@ public sealed class FileRow(DeskFile file)
     public string Size => File.Available ? L.Size(File.Size) : "—";
     public string Created => File.Created.Date == DateTime.Today
         ? File.Created.ToString("HH:mm:ss") : File.Created.ToString("dd.MM.yy HH:mm");
-    public string ToolTip => File.Problem is null ? File.Path : File.Problem + Environment.NewLine + File.Path;
+    public string ToolTip
+    {
+        get
+        {
+            string? status = File.Problem ?? (Scheduled ? L.Get("Pending") : Preserved ? L.Get("Preserved") : null);
+            return status is null ? File.Path : status + Environment.NewLine + File.Path;
+        }
+    }
     public bool Pinned => File.Pinned;
     public bool Available => File.Available;
     public bool Scheduled => File.Pending;

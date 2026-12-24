@@ -100,7 +100,7 @@ public static class ClipboardService
                 // Some applications provide a placeholder image alongside valid text.
             }
         }
-        string? text = plain is null ? Utf8(csv) : Encoding.Unicode.GetString(plain).TrimEnd('\0');
+        string? text = plain is null ? Utf8(csv) : ReadUnicode(plain);
         return ClipboardAnalyzer.Analyze(text, Utf8(html), bitmap, RtfText.Read(rtf));
     }
 
@@ -110,8 +110,22 @@ public static class ClipboardService
             throw new InvalidDataException("Слишком большое изображение. Скопируйте область до 64 мегапикселей.");
     }
 
-    private static string? Utf8(byte[]? value) =>
-        value is null ? null : Encoding.UTF8.GetString(value).TrimEnd('\0').TrimStart('\uFEFF');
+    // GlobalSize returns the allocation size. Padding beyond the terminator
+    // does not belong to the copied selection and may contain unrelated data.
+    internal static string ReadUnicode(ReadOnlySpan<byte> bytes)
+    {
+        int length = 0;
+        while (length + 1 < bytes.Length && (bytes[length] != 0 || bytes[length + 1] != 0))
+            length += 2;
+        return Encoding.Unicode.GetString(bytes[..length]);
+    }
+
+    internal static string? Utf8(byte[]? value)
+    {
+        if (value is null) return null;
+        int end = Array.IndexOf(value, (byte)0);
+        return Encoding.UTF8.GetString(value, 0, end < 0 ? value.Length : end).TrimStart('\uFEFF');
+    }
 
     private static byte[]? Bytes(uint format)
     {
