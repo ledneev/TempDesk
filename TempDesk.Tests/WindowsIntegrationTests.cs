@@ -71,6 +71,11 @@ public sealed class WindowsIntegrationTests : TempFolder
             Assert.Equal(TableSource.Html, table.Source);
             Assert.Equal("東京", table.Rows[0][1].Text);
 
+            html.SetData(DataFormats.Html, new MemoryStream(Encoding.UTF8.GetBytes(markup + "\0")));
+            html.SetData("PNG", new MemoryStream([0, 1, 2, 3]));
+            Clipboard.SetDataObject(html, true);
+            Assert.Equal("東京", Read().Table!.Rows[0][1].Text);
+
             var image = BitmapSource.Create(5, 5, 96, 96, PixelFormats.Bgr32, null, new byte[100], 20);
             image.Freeze();
             Clipboard.SetImage(image);
@@ -117,6 +122,25 @@ public sealed class WindowsIntegrationTests : TempFolder
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         return result.Task.WaitAsync(TimeSpan.FromSeconds(15));
+    }
+
+    [Fact]
+    public void BrokenCompanionImageCannotBlockATableOrMasqueradeAsEmptyClipboard()
+    {
+        const string html = "<table><tr><td>0004</td><td>Казань</td></tr></table>";
+        byte[] oversized = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82,
+            0, 0, 0x27, 0x10, 0, 0, 0x27, 0x10]; // 10,000 by 10,000 pixels
+        foreach (var bytes in new[] { oversized, "not a PNG"u8.ToArray() })
+        {
+            var content = ClipboardService.AnalyzeSnapshot(null, html, bytes);
+            Assert.Equal(OutputFormat.Xlsx, content.Recommended);
+            Assert.Equal("0004", content.Table!.Rows[0][0].Text);
+            Assert.Null(content.Image);
+            Assert.Equal("Текст", ClipboardService.AnalyzeSnapshot("Текст", null, bytes).Text);
+            Assert.Throws<InvalidDataException>(() => ClipboardService.AnalyzeSnapshot(null, null, bytes));
+        }
+        var error = Assert.Throws<InvalidDataException>(() => ClipboardService.AnalyzeSnapshot(null, null, oversized));
+        Assert.Contains("64", error.Message);
     }
 
     [Fact]
