@@ -75,6 +75,17 @@ public sealed class ExcelTests
     }
 
     [Fact]
+    public void EmbeddedTabsAndSemicolonsDoNotOverrideCorrectCsvQuoting()
+    {
+        var data = DelimitedText.Detect("Код,Текст\r\n123,\"один;два\tтри\"\r\n124,\"ещё;текст\"\r\n")!;
+        Assert.Equal(TableSource.Comma, data.Source);
+        Assert.Equal("один;два\tтри", data.Rows[1][1].Text);
+        Assert.Equal(2, data.ColumnCount);
+        Assert.Equal(TableSource.Comma, DelimitedText.Detect("1,\"a;b\"")!.Source);
+        Assert.Equal(TableSource.Tab, DelimitedText.Detect("имя\tстоимость\nтовар\t2,45")!.Source);
+    }
+
+    [Fact]
     public void SemicolonAndDecimalCommaAreNotConfused()
     {
         var table = DelimitedText.Detect("name;amount\n\"А;Б\";24,25\nB;-2,30")!;
