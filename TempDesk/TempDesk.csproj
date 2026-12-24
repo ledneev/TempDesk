@@ -11,6 +11,9 @@
     <Product>TempDesk</Product>
     <Description>Локальный менеджер временных файлов</Description>
     <NeutralLanguage>ru</NeutralLanguage>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <SatelliteResourceLanguages>ru;en</SatelliteResourceLanguages>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
