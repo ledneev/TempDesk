@@ -16,14 +16,21 @@ internal static class CleanupService
         var selected = index.Files.Where(f => !f.Pinned && f.MovingTo is null && select(f)).ToArray();
         if (selected.Length == 0)
             return default;
+        session.VerifyJournal();
 
         // Persist intent first so a crash, sharing violation or pending upload
         // does not lose the retry or silently change the retention policy.
-        foreach (var file in selected)
-            index.Files[index.Files.IndexOf(file)] = file with { Pending = true };
-        session.Save();
+        if (selected.Any(file => !file.Pending))
+        {
+            var requests = selected.Select(file => file.Id).ToHashSet();
+            for (int i = 0; i < index.Files.Count; i++)
+                if (requests.Contains(index.Files[i].Id))
+                    index.Files[i] = index.Files[i] with { Pending = true };
+            session.Save();
+        }
 
         int deleted = 0, deferred = 0, failed = 0;
+        var removed = new HashSet<Guid>();
         foreach (var file in selected)
         {
             if (file.HoldUntil > now)
@@ -46,9 +53,13 @@ internal static class CleanupService
                 failed++;
                 continue;
             }
-            index.Files.RemoveAll(f => f.Id == file.Id);
+            removed.Add(file.Id);
         }
-        session.Save();
+        if (removed.Count > 0)
+        {
+            index.Files.RemoveAll(f => removed.Contains(f.Id));
+            session.Save();
+        }
         return new CleanupReport(deleted, deferred, failed);
     }
 }

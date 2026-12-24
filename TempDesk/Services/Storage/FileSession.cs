@@ -48,6 +48,7 @@ internal sealed class FileSession : IDisposable
 {
     private readonly FileStream _lease;
     private readonly string _journal;
+    private FileIdentity? _journalIdentity;
     public SessionIndex Index { get; }
     public bool StartedHere { get; }
     public bool SweepRequested { get; set; }
@@ -56,12 +57,20 @@ internal sealed class FileSession : IDisposable
     public bool IsCurrent(OwnedFile file) => StartedHere || Released.Contains(file.Id);
     public bool CanRetry(OwnedFile file) => IsCurrent(file) || SweepRequested || ExplicitRetries.Contains(file.Id);
 
+    public void VerifyJournal()
+    {
+        if (_journalIdentity is { } known)
+            LocalFile.Inspect(_journal, known);
+    }
+
     private FileSession(FileStream lease, string journal, SessionIndex index, bool startedHere)
     {
         _lease = lease;
         _journal = journal;
         Index = index;
         StartedHere = startedHere;
+        if (!startedHere)
+            _journalIdentity = LocalFile.Inspect(journal).Identity;
     }
 
     private static FileStream Claim(string records, Guid id) =>
@@ -140,7 +149,11 @@ internal sealed class FileSession : IDisposable
         }
     }
 
-    public void Save() => JsonStore.Write(_journal, Index);
+    public void Save()
+    {
+        VerifyJournal();
+        _journalIdentity = JsonStore.Write(_journal, Index, overwrite: _journalIdentity is not null);
+    }
 
     public void Replace(OwnedFile original, OwnedFile replacement)
     {
@@ -165,8 +178,8 @@ internal sealed class FileSession : IDisposable
         {
             // An untracked file or a replaced directory must remain untouched.
         }
-        var id = LocalFile.Inspect(_journal).Identity;
-        LocalFile.Delete(_journal, id);
+        if (_journalIdentity is { } known)
+            LocalFile.Delete(_journal, known);
     }
 
     public void Dispose() => _lease.Dispose();

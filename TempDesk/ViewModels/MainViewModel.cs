@@ -319,8 +319,9 @@ internal sealed partial class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _dialogs.Inform("Не удалось завершить очистку. Проверьте папку хранения.\n\n" + ex.Message);
-            return false;
+            return _dialogs.Ask("Не удалось завершить очистку",
+                "Часть файлов может остаться на диске. Проверьте папку хранения.\n\n" + ex.Message,
+                "Всё равно выйти") == Choice.Accept;
         }
         finally { Busy = false; }
     }

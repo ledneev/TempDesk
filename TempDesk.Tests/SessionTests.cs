@@ -213,6 +213,22 @@ public sealed class SessionTests : TempFolder
     }
 
     [Fact]
+    public void ReplacedLiveJournalIsNeverOverwrittenOrRetired()
+    {
+        string journal;
+        using (var storage = Start())
+        {
+            journal = Assert.Single(Directory.GetFiles(Path.Combine(State, "records"), "*.json"));
+            File.Move(journal, journal + ".away");
+            File.WriteAllText(journal, "not a journal");
+            Assert.Throws<IOException>(() => Create(storage));
+            Assert.Equal("not a journal", File.ReadAllText(journal));
+            Assert.Empty(storage.List());
+        }
+        Assert.Equal("not a journal", File.ReadAllText(journal));
+    }
+
+    [Fact]
     public void HardLinkedAndReadOnlyFilesAreNeverForceDeleted()
     {
         using var storage = Start();

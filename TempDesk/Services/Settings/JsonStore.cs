@@ -21,18 +21,33 @@ internal static class JsonStore
         return JsonSerializer.Deserialize<T>(stream, Options) ?? throw new JsonException();
     }
 
-    public static void Write<T>(string path, T value)
+    public static FileIdentity Write<T>(string path, T value, bool overwrite = true)
     {
         string parent = LocalPaths.DirectoryPath(Path.GetDirectoryName(path)!, true);
         using var guard = new LocalFile.DirectoryGuard(parent);
         if (Path.Exists(path) && File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))
             throw new IOException("Запись в ссылку запрещена.");
         string stage = Path.Combine(parent, $"{Guid.NewGuid():N}.tmp");
-        using (var stream = new FileStream(stage, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        FileIdentity? id = null;
+        try
         {
-            JsonSerializer.Serialize(stream, value, Options);
-            stream.Flush(flushToDisk: true);
+            using (var stream = new FileStream(stage, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                id = LocalFile.Inspect(stream.SafeFileHandle, stage).Identity;
+                JsonSerializer.Serialize(stream, value, Options);
+                stream.Flush(flushToDisk: true);
+            }
+            File.Move(stage, path, overwrite);
+            return LocalFile.Inspect(path, id).Identity;
         }
-        File.Move(stage, path, overwrite: true);
+        catch
+        {
+            if (id is { } known)
+            {
+                try { LocalFile.Delete(stage, known); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+            throw;
+        }
     }
 }
