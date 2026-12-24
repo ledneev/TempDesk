@@ -38,6 +38,12 @@ public partial class CreateWindow : DialogWindow
         };
     }
 
+    private void SplitChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox { SelectedIndex: >= 0 } box && _vm.SplitCommand.CanExecute(box.SelectedIndex))
+            _vm.SplitCommand.Execute(box.SelectedIndex);
+    }
+
     private void RenderTable(TableData? data)
     {
         GridPreview.ItemsSource = null;

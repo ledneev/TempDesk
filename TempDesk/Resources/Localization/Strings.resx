@@ -129,4 +129,15 @@
   <data name="RefreshTip" xml:space="preserve"><value>Обновить список (F5)</value></data>
   <data name="DragHint" xml:space="preserve"><value>Перетащите файл в другое приложение</value></data>
   <data name="SelectAll" xml:space="preserve"><value>Выделить все</value></data>
+  <data name="InputSeparator" xml:space="preserve"><value>В буфере</value></data>
+  <data name="Auto" xml:space="preserve"><value>Авто</value></data>
+  <data name="ByLines" xml:space="preserve"><value>По строкам</value></data>
+  <data name="CsvOutput" xml:space="preserve"><value>В CSV</value></data>
+  <data name="TextLimit" xml:space="preserve"><value>Показаны первые 6 000 символов. Сохранится весь текст.</value></data>
+  <data name="PreviewTextLength" xml:space="preserve"><value>{0:N0} зн.</value></data>
+  <data name="ReadError" xml:space="preserve"><value>Не удалось прочитать данные.</value></data>
+  <data name="StatusCreated" xml:space="preserve"><value>Создан файл «{0}».</value></data>
+  <data name="Missing" xml:space="preserve"><value>Этот файл недоступен</value></data>
+  <data name="Retry" xml:space="preserve"><value>Повторить</value></data>
+  <data name="CsvSafety" xml:space="preserve"><value>Значения, похожие на формулы, получат начальный апостроф.</value></data>
 </root>

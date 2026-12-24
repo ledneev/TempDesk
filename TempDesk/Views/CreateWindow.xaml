@@ -126,11 +126,20 @@
                         </Border>
                         <TextBlock Style="{StaticResource Muted}" Text="{Binding Limit}" FontSize="12" Margin="0,6,0,0"
                                    Visibility="{Binding HasLimit, Converter={StaticResource Visible}}"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0" IsEnabled="{Binding Ready}"
-                                    Visibility="{Binding IsCsv, Converter={StaticResource Visible}}">
-                            <TextBlock Text="{h:Loc CsvSeparator}" Style="{StaticResource Muted}" Margin="0,0,12,0"/>
-                            <ComboBox ItemsSource="{Binding Separators}" SelectedIndex="{Binding SeparatorIndex}" Width="188" Height="34"/>
-                        </StackPanel>
+                        <WrapPanel IsEnabled="{Binding Ready}">
+                            <StackPanel Orientation="Horizontal" Margin="0,12,24,0" Visibility="{Binding CanSplit, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{h:Loc InputSeparator}" Style="{StaticResource Muted}" Margin="0,0,10,0"/>
+                                <ComboBox ItemsSource="{Binding InputSeparators}" SelectedIndex="{Binding InputIndex, Mode=OneWay}"
+                                          SelectionChanged="SplitChanged" AutomationProperties.Name="{h:Loc InputSeparator}" Width="184" Height="34"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding IsCsv, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{h:Loc CsvOutput}" Style="{StaticResource Muted}" Margin="0,0,10,0"/>
+                                <ComboBox ItemsSource="{Binding Separators}" SelectedIndex="{Binding SeparatorIndex}" Width="184" Height="34"
+                                          AutomationProperties.Name="{h:Loc CsvSeparator}"/>
+                            </StackPanel>
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" Text="{h:Loc CsvSafety}" FontSize="12"
+                                   Visibility="{Binding IsCsv, Converter={StaticResource Visible}}"/>
                         <CheckBox Margin="0,15,0,0" IsChecked="{Binding PrettyJson}" Content="{h:Loc PrettyJson}" IsEnabled="{Binding Ready}"
                                   Visibility="{Binding IsJson, Converter={StaticResource Visible}}"/>
                     </StackPanel>

@@ -166,6 +166,40 @@ public sealed class WindowsIntegrationTests : TempFolder
     });
 
     [Fact]
+    public async Task SwitchingToExcelAndOverridingTheDelimiterUsesTheVisibleColumns()
+    {
+        using var storage = new FileStorageService(Defaults, State);
+        var vm = new CreateViewModel(storage, true, () => Task.FromResult(ClipboardAnalyzer.Analyze("10,25")));
+        await vm.RefreshCommand.ExecuteAsync(null);
+        Assert.Equal(OutputFormat.Txt, vm.Selected?.Id);
+        vm.Selected = vm.Formats.Single(f => f.Id == OutputFormat.Xlsx);
+        Assert.Equal(1, vm.PreviewTable?.ColumnCount);
+        Assert.True(vm.CanSplit);
+        await vm.SplitCommand.ExecuteAsync(2);
+        Assert.Equal(2, vm.PreviewTable?.ColumnCount);
+        await vm.SubmitCommand.ExecuteAsync(null);
+        using var xlsx = new ClosedXML.Excel.XLWorkbook(Assert.Single(storage.List()).Path);
+        Assert.Equal(10, xlsx.Worksheet(1).Cell("A1").GetDouble());
+        Assert.Equal(25, xlsx.Worksheet(1).Cell("B1").GetDouble());
+    }
+
+    [Fact]
+    public async Task ManualInputParseErrorCannotWriteAnIncorrectFile()
+    {
+        using var storage = new FileStorageService(Defaults, State);
+        var vm = new CreateViewModel(storage, true, () => Task.FromResult(ClipboardAnalyzer.Analyze("a,\"unclosed")));
+        await vm.RefreshCommand.ExecuteAsync(null);
+        vm.Selected = vm.Formats.Single(f => f.Id == OutputFormat.Csv);
+        await vm.SplitCommand.ExecuteAsync(2);
+        Assert.True(vm.HasError);
+        Assert.False(vm.SubmitCommand.CanExecute(null));
+        await vm.SplitCommand.ExecuteAsync(4);
+        Assert.False(vm.HasError);
+        Assert.True(vm.SubmitCommand.CanExecute(null));
+        Assert.Equal(1, vm.PreviewTable!.ColumnCount);
+    }
+
+    [Fact]
     public async Task ClipboardWorkflowIsOnDemandAndUsesTheDisplayedSnapshot()
     {
         using var storage = new FileStorageService(Defaults, State);
