@@ -3,8 +3,11 @@ using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using TempDesk.Models;
 using TempDesk.Services.Clipboard;
+using TempDesk.Services.Converters;
 using TempDesk.Services.DragDrop;
 using TempDesk.Services.Hotkeys;
 using TempDesk.Services.Storage;
@@ -19,6 +22,83 @@ public sealed class WindowsIntegrationTests : TempFolder
 
     [DllImport("ole32.dll")]
     private static extern void ReleaseStgMedium(ref STGMEDIUM medium);
+
+    [DllImport("user32.dll")]
+    private static extern bool OpenClipboard(nint owner);
+
+    [DllImport("user32.dll")]
+    private static extern bool CloseClipboard();
+
+    // This test must never replace a developer's real clipboard or run on a self-hosted machine.
+    private sealed class HostedClipboardFactAttribute : FactAttribute
+    {
+        public HostedClipboardFactAttribute()
+        {
+            if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
+                Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted")
+                Skip = "Native clipboard writes run only on a disposable GitHub-hosted Windows runner.";
+        }
+    }
+
+    [HostedClipboardFact]
+    public Task NativeClipboardRoundTripOnDisposableRunner() => Sta(() =>
+    {
+        static ClipboardContent Read() => ClipboardService.ReadAsync().WaitAsync(TimeSpan.FromSeconds(4)).GetAwaiter().GetResult();
+        try
+        {
+            Clipboard.Clear();
+            Assert.Equal(ClipboardKind.Empty, Read().Kind);
+            const string tsv = "Имя\tКод\tЦена\r\nКнига\t00123\t9,50\r\nТест\t=1+2\t55";
+            Clipboard.SetText(tsv);
+            var data = Read();
+            Assert.Equal(tsv, data.Text);
+            Assert.Equal(3, data.Table!.RowCount);
+            Assert.Equal(3, data.Table.ColumnCount);
+            using var book = new MemoryStream();
+            FileConversionService.Write(book, new(OutputFormat.Xlsx), data);
+            book.Position = 0;
+            using var opened = new ClosedXML.Excel.XLWorkbook(book);
+            Assert.Equal("00123", opened.Worksheet(1).Cell("B2").GetText());
+            Assert.False(opened.Worksheet(1).Cell("B3").HasFormula);
+
+            var html = new DataObject();
+            const string markup = "<html><body><!--StartFragment--><table><tr><td>Япония</td><td>東京</td></tr></table><!--EndFragment--></body></html>";
+            html.SetData(DataFormats.Html, new MemoryStream(Encoding.UTF8.GetBytes(markup + "\0")));
+            html.SetText("fallback");
+            Clipboard.SetDataObject(html, true);
+            var table = Read().Table!;
+            Assert.Equal(TableSource.Html, table.Source);
+            Assert.Equal("東京", table.Rows[0][1].Text);
+
+            var image = BitmapSource.Create(5, 5, 96, 96, PixelFormats.Bgr32, null, new byte[100], 20);
+            image.Freeze();
+            Clipboard.SetImage(image);
+            Assert.Equal(5, Read().Image!.PixelWidth);
+            var png = new DataObject();
+            using var stream = new MemoryStream();
+            ImageConverter.Write(stream, image, false);
+            stream.Position = 0;
+            png.SetData("PNG", stream);
+            Clipboard.SetDataObject(png, true);
+            Assert.Equal(5, Read().Image!.PixelWidth);
+
+            Clipboard.SetText("{\"ok\":true}");
+            Assert.True(OpenClipboard(0));
+            Task<ClipboardContent> pending;
+            try
+            {
+                pending = ClipboardService.ReadAsync();
+                Thread.Sleep(100);
+                Assert.False(pending.IsCompleted);
+            }
+            finally { CloseClipboard(); }
+            Assert.Equal(OutputFormat.Json, pending.GetAwaiter().GetResult().Recommended);
+            var paths = new[] { typeof(WindowsIntegrationTests).Assembly.Location, typeof(ClipboardService).Assembly.Location };
+            ClipboardService.CopyAsync(FileTransfer.AsFiles(paths)).GetAwaiter().GetResult();
+            Assert.Equal(paths, Clipboard.GetFileDropList().Cast<string>());
+        }
+        finally { Clipboard.Clear(); }
+    });
 
     private static Task Sta(Action action)
     {
