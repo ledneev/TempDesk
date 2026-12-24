@@ -1,0 +1,107 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using TempDesk.Models;
+using TempDesk.Services.Clipboard;
+using TempDesk.Services.Settings;
+using TempDesk.Services.Storage;
+using TempDesk.ViewModels;
+using TempDesk.Views;
+using ThemeMode = TempDesk.Models.ThemeMode;
+
+namespace TempDesk.Tests;
+
+[CollectionDefinition("WPF", DisableParallelization = true)]
+public sealed class WpfCollection;
+
+[Collection("WPF")]
+public sealed class WpfTests : TempFolder
+{
+    [Fact]
+    public Task CompiledViewsLoadInBothThemesAndPreviewUsesOnlySampleRows()
+    {
+        var complete = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                // Load the same BAML dictionaries as the executable without starting
+                // tray services, reading the user's clipboard or showing a window.
+                var app = new App();
+                app.InitializeComponent();
+                SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+                var dispatcher = Dispatcher.CurrentDispatcher;
+                dispatcher.InvokeAsync(async () =>
+                {
+                    try
+                    {
+                        await VerifyViews();
+                        complete.SetResult();
+                    }
+                    catch (Exception ex) { complete.SetException(ex); }
+                    finally { dispatcher.BeginInvokeShutdown(DispatcherPriority.Background); }
+                });
+                Dispatcher.Run();
+            }
+            catch (Exception ex) { complete.TrySetException(ex); }
+        }) { IsBackground = true, Name = "TempDesk WPF tests" };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return complete.Task.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+
+    private async Task VerifyViews()
+    {
+        using var storage = new FileStorageService(Defaults, State);
+        var main = new MainWindow(storage, Defaults);
+        var settings = new SettingsWindow(new SettingsViewModel(Defaults, 0, _ => Task.CompletedTask));
+        var input = string.Join("\r\n", Enumerable.Range(1, 150)
+            .Select(i => string.Join('\t', Enumerable.Range(1, 65).Select(j => $"{i}/{j}"))));
+        var snapshot = ClipboardAnalyzer.Analyze(input);
+        var vm = new CreateViewModel(storage, true, () => Task.FromResult(snapshot));
+        var create = new CreateWindow(vm);
+        await vm.RefreshCommand.ExecuteAsync(null);
+        await main.Model.RefreshCommand.ExecuteAsync(null);
+        Assert.True(main.Model.Empty);
+
+        foreach (var theme in new[] { ThemeMode.Light, ThemeMode.Dark })
+        {
+            ThemeService.Apply(theme);
+            foreach (var view in new Window[] { main, settings, create })
+            {
+                var layout = (FrameworkElement)view.Content;
+                var size = new Size(view.Width, 580);
+                layout.Measure(size);
+                layout.Arrange(new Rect(size));
+                layout.UpdateLayout();
+                Assert.True(layout.ActualWidth > 0);
+            }
+            var preview = Assert.IsType<DataGrid>(create.FindName("GridPreview"));
+            Assert.Equal(CreateViewModel.PreviewRows, preview.Items.Count);
+            Assert.Equal(CreateViewModel.PreviewColumns + 1, preview.Columns.Count);
+            Assert.Equal("AA", preview.Columns[27].Header);
+            Assert.Equal(150, vm.PreviewTable!.RowCount);
+            Assert.Equal(65, vm.PreviewTable.ColumnCount);
+            Assert.True(vm.HasLimit);
+            var tabs = Assert.IsType<TabControl>(settings.FindName("Tabs"));
+            Assert.Equal(4, tabs.Items.Count);
+            for (int i = 0; i < tabs.Items.Count; i++)
+            {
+                tabs.SelectedIndex = i;
+                tabs.UpdateLayout();
+                Assert.NotNull(tabs.SelectedContent);
+            }
+        }
+
+        string source = Path.Combine(Folder, "real.txt");
+        File.WriteAllText(source, "source");
+        await main.Model.ImportAsync([source, source]);
+        Assert.Equal(2, main.Model.Files.Length);
+        Assert.True(main.Model.CanClean);
+        await main.Model.PinCommand.ExecuteAsync(main.Model.Files[0]);
+        Assert.True(main.Model.Files[0].Pinned);
+        Assert.Equal(1, storage.Finish(true).Deleted);
+        Assert.Equal("source", File.ReadAllText(source));
+        Assert.Single(storage.List());
+    }
+}
