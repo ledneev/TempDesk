@@ -1,0 +1,143 @@
+<h:DialogWindow x:Class="TempDesk.Views.CreateWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="clr-namespace:TempDesk.Helpers"
+    Style="{StaticResource BaseWindow}" Title="{Binding Title}" Width="662" SizeToContent="Height">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="55" GlassFrameThickness="0" ResizeBorderThickness="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}">
+        <DockPanel>
+            <Grid DockPanel.Dock="Top" Height="60" Margin="24,0,12,0">
+                <TextBlock Text="{Binding Title}" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Style="{StaticResource CloseButton}" Command="{x:Static SystemCommands.CloseWindowCommand}"
+                        HorizontalAlignment="Right" IsEnabled="{Binding Ready}">
+                    <h:Icon Data="{StaticResource iClose}" Width="16" Height="16"/>
+                </Button>
+            </Grid>
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource SubtleBrush}" Padding="24,16"
+                    BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="{h:Loc Cancel}" IsCancel="True" IsEnabled="{Binding Ready}" MinWidth="94" Margin="0,0,9,0"/>
+                        <Button Style="{StaticResource AccentButton}" Command="{Binding SubmitCommand}" MinWidth="108"
+                                Content="{Binding SubmitLabel}" IsDefault="True"/>
+                    </StackPanel>
+                    <ProgressBar Height="4" IsIndeterminate="True" Margin="0,0,24,0"
+                                 Visibility="{Binding Busy, Converter={StaticResource Visible}}"/>
+                </DockPanel>
+            </Border>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="24,5,24,22">
+                    <Grid IsEnabled="{Binding Ready}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="145"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Label}" Text="{h:Loc FileName}"/>
+                            <Grid>
+                                <TextBox x:Name="FileName" AutomationProperties.Name="{h:Loc FileName}" MaxLength="255"
+                                         Padding="11,7,60,7" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock IsHitTestVisible="False" Style="{StaticResource Muted}" Text="{Binding Suffix}"
+                                           HorizontalAlignment="Right" Margin="0,0,12,0" MaxWidth="50" TextTrimming="CharacterEllipsis"
+                                           TextWrapping="NoWrap"/>
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource Label}" Text="{h:Loc Format}"/>
+                            <ComboBox x:Name="Formats" AutomationProperties.Name="{h:Loc Format}"
+                                      ItemsSource="{Binding Formats}" SelectedItem="{Binding Selected}" DisplayMemberPath="Title">
+                                <ComboBox.ItemContainerStyle>
+                                    <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                        <Setter Property="IsEnabled" Value="{Binding Enabled}"/>
+                                        <Setter Property="ToolTip" Value="{Binding Reason}"/>
+                                    </Style>
+                                </ComboBox.ItemContainerStyle>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Visibility="{Binding IsCustom, Converter={StaticResource Visible}}" Margin="0,14,0,0">
+                        <TextBlock Style="{StaticResource Label}" Text="{h:Loc Extension}"/>
+                        <TextBox AutomationProperties.Name="{h:Loc Extension}" Text="{Binding CustomExtension, UpdateSourceTrigger=PropertyChanged}" MaxLength="64"/>
+                    </StackPanel>
+                    <TextBlock Text="{h:Loc NewEmptyHint}" Margin="0,16,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding FromClipboard}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <StackPanel Visibility="{Binding FromClipboard, Converter={StaticResource Visible}}">
+                        <DockPanel Margin="0,18,0,8">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Foreground="{DynamicResource AccentBrush}"
+                                    Height="30" Padding="6,0" Margin="0,0,-6,0" IsEnabled="{Binding Ready}" Command="{Binding RefreshCommand}"
+                                    ToolTip="{h:Loc RefreshClipboard}" AutomationProperties.Name="{h:Loc RefreshClipboard}">
+                                <StackPanel Orientation="Horizontal">
+                                    <h:Icon Data="{StaticResource iRefresh}" Width="16" Height="16"/>
+                                    <TextBlock Text="{h:Loc Refresh}" Margin="6,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="{Binding Information}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,12,0"/>
+                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}"/>
+                        </DockPanel>
+                        <Border Style="{StaticResource Card}" CornerRadius="8" Height="240" Background="{DynamicResource SubtleBrush}" Padding="2">
+                            <Grid>
+                                <TextBox Text="{Binding PreviewText, Mode=OneWay}" IsReadOnly="True" Background="Transparent"
+                                         BorderThickness="0" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
+                                         TextWrapping="Wrap" FontSize="13" FontFamily="Cascadia Mono, Consolas"
+                                         Visibility="{Binding ShowText, Converter={StaticResource Visible}}"/>
+                                <Image Source="{Binding PreviewImage}" Stretch="Uniform" Margin="8"
+                                       Visibility="{Binding HasImage, Converter={StaticResource Visible}}"/>
+                                <DataGrid x:Name="GridPreview" AutoGenerateColumns="False" IsReadOnly="True" CanUserReorderColumns="False"
+                                          CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False" HeadersVisibility="Column"
+                                          SelectionMode="Single" Background="{DynamicResource SurfaceBrush}" BorderThickness="0"
+                                          VerticalGridLinesBrush="{DynamicResource LineBrush}" HorizontalGridLinesBrush="{DynamicResource LineBrush}"
+                                          RowBackground="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource InkBrush}" RowHeight="32"
+                                          FontSize="13" FrozenColumnCount="0" EnableColumnVirtualization="True"
+                                          Visibility="{Binding HasPreviewTable, Converter={StaticResource Visible}}">
+                                    <DataGrid.ColumnHeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader">
+                                            <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+                                            <Setter Property="Height" Value="30"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+                                            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                        </Style>
+                                    </DataGrid.ColumnHeaderStyle>
+                                    <DataGrid.CellStyle>
+                                        <Style TargetType="DataGridCell">
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DataGrid.CellStyle>
+                                </DataGrid>
+                            </Grid>
+                        </Border>
+                        <TextBlock Style="{StaticResource Muted}" Text="{Binding Limit}" FontSize="12" Margin="0,6,0,0"
+                                   Visibility="{Binding HasLimit, Converter={StaticResource Visible}}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0" IsEnabled="{Binding Ready}"
+                                    Visibility="{Binding IsCsv, Converter={StaticResource Visible}}">
+                            <TextBlock Text="{h:Loc CsvSeparator}" Style="{StaticResource Muted}" Margin="0,0,12,0"/>
+                            <ComboBox ItemsSource="{Binding Separators}" SelectedIndex="{Binding SeparatorIndex}" Width="188" Height="34"/>
+                        </StackPanel>
+                        <CheckBox Margin="0,15,0,0" IsChecked="{Binding PrettyJson}" Content="{h:Loc PrettyJson}" IsEnabled="{Binding Ready}"
+                                  Visibility="{Binding IsJson, Converter={StaticResource Visible}}"/>
+                    </StackPanel>
+                    <TextBlock Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Text="{Binding Error}" Margin="0,14,0,0"
+                               Visibility="{Binding HasError, Converter={StaticResource Visible}}" AutomationProperties.LiveSetting="Assertive"/>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</h:DialogWindow>

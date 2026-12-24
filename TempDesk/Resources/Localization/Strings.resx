@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AppName" xml:space="preserve"><value>TempDesk</value></data>
+  <data name="NewFile" xml:space="preserve"><value>Создать файл</value></data>
+  <data name="FromClipboard" xml:space="preserve"><value>Из буфера</value></data>
+  <data name="CreateFromClipboard" xml:space="preserve"><value>Создать из буфера</value></data>
+  <data name="PasteCreate" xml:space="preserve"><value>Вставить и создать</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Обновить</value></data>
+  <data name="Settings" xml:space="preserve"><value>Настройки</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Открыть папку</value></data>
+  <data name="OpenStorage" xml:space="preserve"><value>Открыть хранилище</value></data>
+  <data name="OpenLocation" xml:space="preserve"><value>Показать в проводнике</value></data>
+  <data name="Open" xml:space="preserve"><value>Открыть</value></data>
+  <data name="OpenApp" xml:space="preserve"><value>Открыть TempDesk</value></data>
+  <data name="Rename" xml:space="preserve"><value>Переименовать</value></data>
+  <data name="Delete" xml:space="preserve"><value>Удалить</value></data>
+  <data name="CopyPath" xml:space="preserve"><value>Копировать путь</value></data>
+  <data name="CopyFile" xml:space="preserve"><value>Копировать файл</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>Сохранить как…</value></data>
+  <data name="Pin" xml:space="preserve"><value>Закрепить</value></data>
+  <data name="Unpin" xml:space="preserve"><value>Открепить</value></data>
+  <data name="PinHint" xml:space="preserve"><value>Закреплённые файлы сохраняются при очистке</value></data>
+  <data name="Pending" xml:space="preserve"><value>Ожидает очистки</value></data>
+  <data name="Preserved" xml:space="preserve"><value>Сохранён из прошлой сессии</value></data>
+  <data name="FileName" xml:space="preserve"><value>Имя файла</value></data>
+  <data name="Type" xml:space="preserve"><value>Тип</value></data>
+  <data name="Size" xml:space="preserve"><value>Размер</value></data>
+  <data name="Created" xml:space="preserve"><value>Создан</value></data>
+  <data name="Name" xml:space="preserve"><value>Имя</value></data>
+  <data name="Actions" xml:space="preserve"><value>Действия</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Перетащите файлы сюда</value></data>
+  <data name="EmptyLine" xml:space="preserve"><value>Создайте новый файл или вставьте содержимое буфера</value></data>
+  <data name="DropTitle" xml:space="preserve"><value>Отпустите, чтобы скопировать</value></data>
+  <data name="DropLine" xml:space="preserve"><value>Оригиналы останутся на месте</value></data>
+  <data name="Clear" xml:space="preserve"><value>Очистить</value></data>
+  <data name="ClearFiles" xml:space="preserve"><value>Очистить временные файлы</value></data>
+  <data name="CleanupAuto" xml:space="preserve"><value>Очистка при выходе</value></data>
+  <data name="CleanupAsk" xml:space="preserve"><value>С подтверждением</value></data>
+  <data name="CleanupManual" xml:space="preserve"><value>Ручная очистка</value></data>
+  <data name="Exit" xml:space="preserve"><value>Выход</value></data>
+  <data name="Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="Minimize" xml:space="preserve"><value>Свернуть</value></data>
+  <data name="Maximize" xml:space="preserve"><value>Развернуть или восстановить</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="Create" xml:space="preserve"><value>Создать</value></data>
+  <data name="Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Подтвердить</value></data>
+  <data name="Format" xml:space="preserve"><value>Формат</value></data>
+  <data name="Preview" xml:space="preserve"><value>Предпросмотр</value></data>
+  <data name="Extension" xml:space="preserve"><value>Расширение</value></data>
+  <data name="Custom" xml:space="preserve"><value>Другой</value></data>
+  <data name="RefreshClipboard" xml:space="preserve"><value>Обновить буфер</value></data>
+  <data name="CsvSeparator" xml:space="preserve"><value>Разделитель CSV</value></data>
+  <data name="PrettyJson" xml:space="preserve"><value>Форматировать с отступами</value></data>
+  <data name="ClipboardEmpty" xml:space="preserve"><value>Скопируйте текст, таблицу или изображение и нажмите «Обновить».</value></data>
+  <data name="ClipboardReading" xml:space="preserve"><value>Читаем буфер…</value></data>
+  <data name="Preparing" xml:space="preserve"><value>Создаём файл…</value></data>
+  <data name="InputName" xml:space="preserve"><value>Введите имя файла</value></data>
+  <data name="ManualExtension" xml:space="preserve"><value>Укажите расширение</value></data>
+  <data name="NewEmptyHint" xml:space="preserve"><value>Файл появится в папке текущей сессии.</value></data>
+  <data name="More" xml:space="preserve"><value>Ещё</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>Скрыть сообщение</value></data>
+  <data name="Storage" xml:space="preserve"><value>Хранение</value></data>
+  <data name="Cleanup" xml:space="preserve"><value>Очистка</value></data>
+  <data name="Behavior" xml:space="preserve"><value>Поведение</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Внешний вид</value></data>
+  <data name="StorageLocation" xml:space="preserve"><value>Папка хранения</value></data>
+  <data name="Choose" xml:space="preserve"><value>Выбрать…</value></data>
+  <data name="StorageHint" xml:space="preserve"><value>TempDesk создаст внутри выбранной папки своё хранилище. Старые файлы останутся доступны по прежним путям.</value></data>
+  <data name="StorageSize" xml:space="preserve"><value>Занято файлами</value></data>
+  <data name="StorageDefault" xml:space="preserve"><value>По умолчанию</value></data>
+  <data name="CleanupMode" xml:space="preserve"><value>Режим очистки</value></data>
+  <data name="WarnOnExit" xml:space="preserve"><value>Предупреждать при выходе, если есть файлы</value></data>
+  <data name="Delay" xml:space="preserve"><value>Задержка после передачи, в секундах</value></data>
+  <data name="DelayHint" xml:space="preserve"><value>После перетаскивания и копирования файла даём приложению время на загрузку. Отложенная очистка продолжается при следующем запуске.</value></data>
+  <data name="Sweep" xml:space="preserve"><value>Проверять старые сессии при запуске</value></data>
+  <data name="ToTray" xml:space="preserve"><value>Сворачивать в трей при закрытии окна</value></data>
+  <data name="StartHidden" xml:space="preserve"><value>Запускать в свёрнутом виде</value></data>
+  <data name="LaunchAtLogin" xml:space="preserve"><value>Запускать при входе в Windows</value></data>
+  <data name="Hotkey" xml:space="preserve"><value>Создание из буфера</value></data>
+  <data name="HotkeyHint" xml:space="preserve"><value>Нажмите сочетание с Ctrl, Alt или Shift. Backspace отключает его.</value></data>
+  <data name="Theme" xml:space="preserve"><value>Тема приложения</value></data>
+  <data name="System" xml:space="preserve"><value>Системная</value></data>
+  <data name="Light" xml:space="preserve"><value>Светлая</value></data>
+  <data name="Dark" xml:space="preserve"><value>Тёмная</value></data>
+  <data name="ThemeHint" xml:space="preserve"><value>Системная тема следует настройкам Windows.</value></data>
+  <data name="OnExit" xml:space="preserve"><value>При выходе</value></data>
+  <data name="WithConfirmation" xml:space="preserve"><value>С подтверждением</value></data>
+  <data name="Manual" xml:space="preserve"><value>Только вручную</value></data>
+  <data name="KeepExit" xml:space="preserve"><value>Сохранить и выйти</value></data>
+  <data name="CleanExit" xml:space="preserve"><value>Очистить и выйти</value></data>
+  <data name="ClipboardText" xml:space="preserve"><value>Обычный текст</value></data>
+  <data name="ClipboardRich" xml:space="preserve"><value>Форматированный текст</value></data>
+  <data name="ClipboardImage" xml:space="preserve"><value>Изображение</value></data>
+  <data name="ClipboardJson" xml:space="preserve"><value>Данные JSON</value></data>
+  <data name="ClipboardTable" xml:space="preserve"><value>Таблица</value></data>
+  <data name="ClipboardHtml" xml:space="preserve"><value>Таблица HTML</value></data>
+  <data name="BadJson" xml:space="preserve"><value>В буфере нет корректного JSON. Проверьте кавычки, скобки и запятые.</value></data>
+  <data name="NeedText" xml:space="preserve"><value>Скопируйте текст или таблицу.</value></data>
+  <data name="NeedImage" xml:space="preserve"><value>Скопируйте изображение.</value></data>
+  <data name="NoClipboard" xml:space="preserve"><value>Нет доступных данных</value></data>
+  <data name="FileOne" xml:space="preserve"><value>файл</value></data>
+  <data name="FileFew" xml:space="preserve"><value>файла</value></data>
+  <data name="FileMany" xml:space="preserve"><value>файлов</value></data>
+  <data name="Bytes" xml:space="preserve"><value>Б</value></data>
+  <data name="Kib" xml:space="preserve"><value>КБ</value></data>
+  <data name="Mib" xml:space="preserve"><value>МБ</value></data>
+  <data name="Gib" xml:space="preserve"><value>ГБ</value></data>
+  <data name="Tib" xml:space="preserve"><value>ТБ</value></data>
+  <data name="Comma" xml:space="preserve"><value>Запятая</value></data>
+  <data name="Semicolon" xml:space="preserve"><value>Точка с запятой</value></data>
+  <data name="Tab" xml:space="preserve"><value>Табуляция</value></data>
+  <data name="DefaultFile" xml:space="preserve"><value>Новый файл</value></data>
+  <data name="DefaultText" xml:space="preserve"><value>Текст</value></data>
+  <data name="DefaultTable" xml:space="preserve"><value>Таблица</value></data>
+  <data name="DefaultImage" xml:space="preserve"><value>Изображение</value></data>
+  <data name="DefaultDoc" xml:space="preserve"><value>Документ</value></data>
+  <data name="DefaultData" xml:space="preserve"><value>Данные</value></data>
+  <data name="Off" xml:space="preserve"><value>Отключено</value></data>
+  <data name="RowsAndColumns" xml:space="preserve"><value>Строк {0:N0}  ·  Столбцов {1:N0}</value></data>
+  <data name="PreviewLimit" xml:space="preserve"><value>Показано {0} × {1}. В файл попадут все данные.</value></data>
+  <data name="FileCount" xml:space="preserve"><value>{0:N0} {1}</value></data>
+  <data name="NewFileTip" xml:space="preserve"><value>Создать файл (Ctrl+N)</value></data>
+  <data name="FromClipboardTip" xml:space="preserve"><value>Создать из буфера (Ctrl+V)</value></data>
+  <data name="RefreshTip" xml:space="preserve"><value>Обновить список (F5)</value></data>
+  <data name="DragHint" xml:space="preserve"><value>Перетащите файл в другое приложение</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Выделить все</value></data>
+</root>

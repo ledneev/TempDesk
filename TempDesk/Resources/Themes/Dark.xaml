@@ -1,0 +1,28 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="clr-namespace:TempDesk.Helpers">
+    <SolidColorBrush x:Key="CanvasBrush" Color="#171A21"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#21252E"/>
+    <SolidColorBrush x:Key="SubtleBrush" Color="#1B1F27"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#343A46"/>
+    <SolidColorBrush x:Key="DividerBrush" Color="#2D323D"/>
+    <SolidColorBrush x:Key="InkBrush" Color="#F2F5FB"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#B3BDCF"/>
+    <SolidColorBrush x:Key="HintBrush" Color="#9BA8BD"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#82ACFF"/>
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#3268DD"/>
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#4479EC"/>
+    <SolidColorBrush x:Key="PrimaryDownBrush" Color="#295BC6"/>
+    <SolidColorBrush x:Key="SoftBrush" Color="#233758"/>
+    <SolidColorBrush x:Key="HoverBrush" Color="#313845"/>
+    <SolidColorBrush x:Key="RowHoverBrush" Color="#292F3A"/>
+    <SolidColorBrush x:Key="SelectedBrush" Color="#263C60"/>
+    <SolidColorBrush x:Key="GreenBrush" Color="#6BDCB1"/>
+    <SolidColorBrush x:Key="GreenSoftBrush" Color="#193E36"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF8F92"/>
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#47292E"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#F3B674"/>
+    <SolidColorBrush x:Key="WarnSoftBrush" Color="#412F21"/>
+    <SolidColorBrush x:Key="ShadowBrush" Color="#44000000"/>
+    <SolidColorBrush x:Key="AccentLineBrush" Color="#305086"/>
+</ResourceDictionary>
