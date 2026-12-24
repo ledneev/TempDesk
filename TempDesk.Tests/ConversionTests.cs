@@ -100,6 +100,20 @@ public sealed class ConversionTests : TempFolder
     }
 
     [Fact]
+    public void RtfExtractsStyledUnicodeAndSkipsObjectFields()
+    {
+        const string input = @"{\rtf1\ansi\ansicpg1251{\fonttbl{\f0 Arial;}}{\colortbl;\red1\green2\blue3;}{\b \'cf\'f0\'e8\'e2\'e5\'f2}\par {\i\cf1 \u937?}{\object ignored}{\*\fldinst ignored}}";
+        var rich = RtfText.Read(Encoding.ASCII.GetBytes(input));
+        var content = ClipboardAnalyzer.Analyze(null, rich: rich);
+        Assert.Equal("Привет\nΩ", content.Text);
+        Assert.Equal(OutputFormat.Docx, content.Recommended);
+        Assert.True(rich![0].Bold);
+        Assert.True(rich[^1].Italic);
+        Assert.Equal("#010203", rich[^1].Color);
+        Assert.Null(RtfText.Read("invalid"u8.ToArray()));
+    }
+
+    [Fact]
     public void ValidEmptyFilesAndCustomExtensions()
     {
         using var storage = new FileStorageService(Defaults, State);

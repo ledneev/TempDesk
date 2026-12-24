@@ -53,7 +53,7 @@ public static class ClipboardService
 
     private static ClipboardContent ReadSnapshot()
     {
-        byte[]? html, plain, png, csv;
+        byte[]? html, plain, png, csv, rtf;
         BitmapSource? bitmap = null;
         for (int attempt = 1; !OpenClipboard(0); attempt++)
         {
@@ -67,6 +67,7 @@ public static class ClipboardService
             html = Bytes(RegisterClipboardFormatW("HTML Format"));
             plain = Bytes(UnicodeText);
             csv = plain is null ? Bytes(RegisterClipboardFormatW("Csv")) : null;
+            rtf = html is null ? Bytes(RegisterClipboardFormatW("Rich Text Format")) : null;
             png = Bytes(RegisterClipboardFormatW("PNG"));
             if (png is null && IsClipboardFormatAvailable(Bitmap))
             {
@@ -100,7 +101,7 @@ public static class ClipboardService
             }
         }
         string? text = plain is null ? Utf8(csv) : Encoding.Unicode.GetString(plain).TrimEnd('\0');
-        return ClipboardAnalyzer.Analyze(text, Utf8(html), bitmap);
+        return ClipboardAnalyzer.Analyze(text, Utf8(html), bitmap, RtfText.Read(rtf));
     }
 
     private static void CheckDimensions(int width, int height)
