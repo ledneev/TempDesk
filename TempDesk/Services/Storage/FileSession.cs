@@ -6,7 +6,7 @@ namespace TempDesk.Services.Storage;
 
 internal sealed record OwnedFile(Guid Id, string Name, FileIdentity Identity, bool Pinned = false,
     bool Pending = false, DateTimeOffset? HoldUntil = null, bool Incomplete = false,
-    string? MovingTo = null, bool PinTarget = false);
+    string? MovingTo = null, bool PinTarget = false, bool ReleasedForCleanup = false);
 
 internal sealed class SessionIndex
 {
@@ -51,6 +51,10 @@ internal sealed class FileSession : IDisposable
     public SessionIndex Index { get; }
     public bool StartedHere { get; }
     public bool SweepRequested { get; set; }
+    public HashSet<Guid> Released { get; } = [];
+    public HashSet<Guid> ExplicitRetries { get; } = [];
+    public bool IsCurrent(OwnedFile file) => StartedHere || Released.Contains(file.Id);
+    public bool CanRetry(OwnedFile file) => IsCurrent(file) || SweepRequested || ExplicitRetries.Contains(file.Id);
 
     private FileSession(FileStream lease, string journal, SessionIndex index, bool startedHere)
     {
@@ -121,7 +125,7 @@ internal sealed class FileSession : IDisposable
     {
         foreach (var file in Index.Files.Where(f => f.MovingTo is not null).ToArray())
         {
-            var target = file with { Name = file.MovingTo!, Pinned = file.PinTarget, Pending = false,
+            var target = file with { Name = file.MovingTo!, Pinned = file.PinTarget, Pending = !file.PinTarget && file.Pending,
                 MovingTo = null, PinTarget = false };
             try
             {

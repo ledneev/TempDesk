@@ -24,6 +24,7 @@ internal static class JsonStore
     public static void Write<T>(string path, T value)
     {
         string parent = LocalPaths.DirectoryPath(Path.GetDirectoryName(path)!, true);
+        using var guard = new LocalFile.DirectoryGuard(parent);
         if (Path.Exists(path) && File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))
             throw new IOException("Запись в ссылку запрещена.");
         string stage = Path.Combine(parent, $"{Guid.NewGuid():N}.tmp");

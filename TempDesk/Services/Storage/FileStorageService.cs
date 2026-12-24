@@ -46,7 +46,7 @@ public sealed class FileStorageService : IDisposable
             {
                 session.SweepRequested = true;
                 StartupReport += CleanupService.Run(session,
-                    f => f.Pending || f.Incomplete || session.Index.AutoOnCrash, DateTimeOffset.UtcNow);
+                    f => f.Pending || f.Incomplete || f.ReleasedForCleanup || session.Index.AutoOnCrash, DateTimeOffset.UtcNow);
                 session.Index.AutoOnCrash = false;
                 session.Save();
             }
@@ -79,6 +79,11 @@ public sealed class FileStorageService : IDisposable
         {
             session.Index.AutoOnCrash = automatic;
             session.Save();
+        }
+        foreach (var session in _sessions.Where(s => s.Released.Count > 0))
+        {
+            foreach (var file in session.Index.Files.Where(f => session.Released.Contains(f.Id)).ToList())
+                session.Replace(file, file with { ReleasedForCleanup = automatic });
         }
     }
 
@@ -153,9 +158,26 @@ public sealed class FileStorageService : IDisposable
         using var guard = new LocalFile.DirectoryGuard(directory);
         if (Path.Exists(destination))
             throw new IOException("Такой файл уже существует. Выберите свободное имя.");
-        using var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-        input.CopyTo(output);
-        output.Flush(true);
+        FileIdentity? identity = null;
+        try
+        {
+            using var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            identity = LocalFile.Inspect(output.SafeFileHandle, destination).Identity;
+            input.CopyTo(output);
+            output.Flush(true);
+        }
+        catch
+        {
+            if (identity is { } own)
+            {
+                try { LocalFile.Delete(destination, own); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    throw new IOException("Сохранение прервано. Не удалось убрать незавершённую копию: " + destination, ex);
+                }
+            }
+            throw;
+        }
     }
 
     public DeskFile Rename(Guid id, string name)
@@ -170,7 +192,7 @@ public sealed class FileStorageService : IDisposable
         return Move(session, file, file.Name, pinned);
     }
 
-    private static DeskFile Move(FileSession session, OwnedFile file, string name, bool pinned)
+    private DeskFile Move(FileSession session, OwnedFile file, string name, bool pinned)
     {
         var index = session.Index;
         if (file.Name == name && file.Pinned == pinned)
@@ -181,7 +203,12 @@ public sealed class FileStorageService : IDisposable
         string source = index.Resolve(file);
         foreach (var candidate in FileNames.Candidates(name))
         {
-            var target = file with { Name = candidate, Pinned = pinned, Pending = false };
+            bool released = !session.StartedHere && !pinned && (file.Pinned || session.Released.Contains(file.Id));
+            var target = file with
+            {
+                Name = candidate, Pinned = pinned, Pending = !pinned && file.Pending,
+                ReleasedForCleanup = released && _current.Index.AutoOnCrash
+            };
             string destination = index.Resolve(target);
             if (Path.Exists(destination) && !destination.Equals(source, StringComparison.OrdinalIgnoreCase))
                 continue;
@@ -196,6 +223,8 @@ public sealed class FileStorageService : IDisposable
                 throw;
             }
             session.Replace(intent, target);
+            if (released) session.Released.Add(file.Id);
+            else session.Released.Remove(file.Id);
             return Describe(session, target);
         }
         throw new IOException("Не удалось переименовать файл.");
@@ -204,6 +233,7 @@ public sealed class FileStorageService : IDisposable
     public string[] GetPaths(IEnumerable<Guid> ids, int? holdSeconds = null)
     {
         var paths = new List<string>();
+        var touched = new HashSet<FileSession>();
         var deadline = DateTimeOffset.UtcNow.AddSeconds(holdSeconds ?? 0);
         foreach (Guid id in ids)
         {
@@ -211,9 +241,14 @@ public sealed class FileStorageService : IDisposable
             string path = session.Index.Resolve(file);
             LocalFile.Inspect(path, file.Identity);
             if (holdSeconds > 0 && (file.HoldUntil is null || file.HoldUntil < deadline))
-                session.Replace(file, file with { HoldUntil = deadline });
+            {
+                session.Index.Files[session.Index.Files.IndexOf(file)] = file with { HoldUntil = deadline };
+                touched.Add(session);
+            }
             paths.Add(path);
         }
+        foreach (var session in touched)
+            session.Save();
         return paths.ToArray();
     }
 
@@ -222,14 +257,25 @@ public sealed class FileStorageService : IDisposable
         var result = new List<DeskFile>();
         foreach (var session in _sessions)
         {
+            var missing = new HashSet<Guid>();
             foreach (var file in session.Index.Files)
             {
                 try { result.Add(Describe(session, file)); }
+                catch (FileNotFoundException) when (file.MovingTo is null && Directory.Exists(
+                           file.Pinned ? session.Index.Pins : session.Index.Folder))
+                {
+                    missing.Add(file.Id);
+                }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
                     result.Add(new DeskFile(file.Id, session.Index.Resolve(file), 0,
-                        session.Index.Started.LocalDateTime, file.Pinned, file.Pending, session.StartedHere, ex.Message));
+                        session.Index.Started.LocalDateTime, file.Pinned, file.Pending, session.IsCurrent(file), ex.Message));
                 }
+            }
+            if (missing.Count > 0)
+            {
+                session.Index.Files.RemoveAll(f => missing.Contains(f.Id));
+                session.Save();
             }
         }
         return result.OrderByDescending(f => f.Pinned).ThenByDescending(f => f.Created).ToList();
@@ -240,7 +286,7 @@ public sealed class FileStorageService : IDisposable
         string path = session.Index.Resolve(file);
         var details = LocalFile.Inspect(path, file.Identity);
         return new DeskFile(file.Id, path, details.Length, DateTime.FromFileTime(file.Identity.Created),
-            file.Pinned, file.Pending, session.StartedHere,
+            file.Pinned, file.Pending, session.IsCurrent(file),
             file.Incomplete || file.MovingTo is not null ? "Операция была прервана." : null);
     }
 
@@ -258,15 +304,23 @@ public sealed class FileStorageService : IDisposable
     private static bool IsConflict(IOException ex) => (ex.HResult & 0xFFFF) is 80 or 183;
 
     public CleanupReport Clean(IReadOnlySet<Guid>? ids = null) =>
-        RunCleanup((_, file) => ids is null || ids.Contains(file.Id), DateTimeOffset.UtcNow);
+        RunCleanup((session, file) =>
+        {
+            if (ids is not null && !ids.Contains(file.Id)) return false;
+            session.ExplicitRetries.Add(file.Id);
+            return true;
+        }, DateTimeOffset.UtcNow);
 
     public CleanupReport Retry(DateTimeOffset now) =>
-        RunCleanup((s, f) => (s.StartedHere || s.SweepRequested) && (f.Pending || f.Incomplete), now);
+        RunCleanup((s, f) => s.CanRetry(f) && (f.Pending || f.Incomplete), now);
 
     public CleanupReport Finish(bool clean)
     {
-        var report = clean ? RunCleanup((s, f) => s.StartedHere || f.Pending && s.SweepRequested,
+        var report = clean ? RunCleanup((s, f) => s.IsCurrent(f) || f.Pending && s.CanRetry(f),
             DateTimeOffset.UtcNow) : default;
+        foreach (var session in _sessions.Where(s => s.Released.Count > 0))
+            foreach (var file in session.Index.Files.Where(f => session.Released.Contains(f.Id)).ToList())
+                session.Replace(file, file with { ReleasedForCleanup = false });
         foreach (var session in _sessions.Where(s => s.StartedHere))
         {
             session.Index.AutoOnCrash = false;

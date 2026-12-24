@@ -1,4 +1,4 @@
-using System.Text;
+using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 using TempDesk.Models;
 using TempDesk.Services.Storage;
@@ -7,6 +7,9 @@ namespace TempDesk.Tests;
 
 public sealed class SessionTests : TempFolder
 {
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool CreateHardLinkW(string newName, string existingName, nint security);
+
     private FileStorageService Start(AppSettings? settings = null) => new(settings ?? Defaults, State);
     private static DeskFile Create(FileStorageService service, string name = "данные.txt") =>
         service.Create(name, s => s.Write("проверка"u8));
@@ -207,6 +210,101 @@ public sealed class SessionTests : TempFolder
         Assert.Equal(1, next.SkippedSessions);
         Assert.True(File.Exists(original));
         Assert.Equal("safe", File.ReadAllText(outside));
+    }
+
+    [Fact]
+    public void HardLinkedAndReadOnlyFilesAreNeverForceDeleted()
+    {
+        using var storage = Start();
+        var link = Create(storage);
+        var readOnly = Create(storage);
+        var external = Path.Combine(Folder, "other.txt");
+        Assert.True(CreateHardLinkW(external, link.Path, 0));
+        File.SetAttributes(readOnly.Path, FileAttributes.ReadOnly);
+        try
+        {
+            Assert.Equal(2, storage.Clean().Failed);
+            Assert.True(File.Exists(external));
+            Assert.True(File.Exists(link.Path));
+            Assert.True(File.Exists(readOnly.Path));
+        }
+        finally { File.SetAttributes(readOnly.Path, FileAttributes.Normal); }
+    }
+
+    [Fact]
+    public void UnpinningAfterRestartReturnsOnlyThatFileToExitCleanup()
+    {
+        Guid id;
+        using (var first = Start())
+        {
+            var file = Create(first);
+            id = first.SetPin(file.Id, true).Id;
+            Create(first);
+            first.Finish(false);
+        }
+        using var second = Start();
+        var released = second.SetPin(id, false);
+        Assert.True(released.Current);
+        Assert.Equal(1, second.Finish(true).Deleted);
+        Assert.False(File.Exists(released.Path));
+        Assert.False(Assert.Single(second.List()).Current);
+    }
+
+    [Fact]
+    public void MissingFileIsRemovedFromListButItsReplacementIsNotOwned()
+    {
+        using var storage = Start();
+        string path = Create(storage).Path;
+        File.Delete(path);
+        Assert.Empty(storage.List());
+        File.WriteAllText(path, "outside ownership");
+        Assert.Empty(storage.List());
+        Assert.Equal(0, storage.Finish(true).Deleted);
+        Assert.Equal("outside ownership", File.ReadAllText(path));
+    }
+
+    [Fact]
+    public void ExplicitCleanupOfOldFileIsRetriedEvenWithStartupSweepDisabled()
+    {
+        using (var first = Start())
+        {
+            Create(first);
+            first.Finish(false);
+        }
+        using var next = Start(Defaults with { SweepOnStartup = false });
+        var file = Assert.Single(next.List());
+        using (File.OpenRead(file.Path))
+            Assert.Equal(1, next.Clean().Failed);
+        Assert.Equal(1, next.Retry(DateTimeOffset.UtcNow).Deleted);
+        Assert.False(File.Exists(file.Path));
+    }
+
+    [Fact]
+    public void SwappedSessionDirectoryIsNotCleanedEvenWithOriginalFileInside()
+    {
+        using var storage = Start();
+        var file = Create(storage);
+        string backup = storage.Folder + "-old";
+        Directory.Move(storage.Folder, backup);
+        Directory.CreateDirectory(storage.Folder);
+        File.Move(Path.Combine(backup, file.Name), file.Path);
+        Assert.Equal(1, storage.Clean().Failed);
+        Assert.True(File.Exists(file.Path));
+        Assert.Throws<IOException>(() => Create(storage));
+    }
+
+    [Fact]
+    public void SupportsLongLocalPathsAndRejectsDevicesSharesAndAlternateStreams()
+    {
+        string parent = Path.Combine(Folder, new string('a', 100), new string('b', 100), new string('c', 72));
+        using var storage = Start(Defaults with { StorageParent = parent });
+        var file = Create(storage);
+        Assert.True(file.Path.Length > 260);
+        Assert.Equal("проверка", File.ReadAllText(file.Path));
+        Assert.Throws<ArgumentException>(() => storage.Import(@"\\server\share\file"));
+        Assert.Throws<ArgumentException>(() => storage.Import(@"\\.\PhysicalDrive0"));
+        Assert.Throws<ArgumentException>(() => storage.Import(file.Path + ":other"));
+        Assert.Equal(1, storage.Finish(true).Deleted);
     }
 
     [Fact]
