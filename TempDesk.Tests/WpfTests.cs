@@ -25,10 +25,15 @@ public sealed class WpfTests : TempFolder
         {
             try
             {
-                // Load the same BAML dictionaries as the executable without starting
-                // tray services, reading the user's clipboard or showing a window.
-                var app = new App();
-                app.InitializeComponent();
+                // The Application constructor queues OnStartup, even without Run().
+                // Never instantiate the production App in tests. It owns the user's real sessions.
+                var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                string[] resources = ["Themes/Light", "Icons/Vectors", "Themes/Controls", "Themes/FileList"];
+                foreach (string resource in resources)
+                {
+                    var uri = new Uri($"/TempDesk;component/Resources/{resource}.xaml", UriKind.Relative);
+                    app.Resources.MergedDictionaries.Add((ResourceDictionary)Application.LoadComponent(uri));
+                }
                 SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
                 var dispatcher = Dispatcher.CurrentDispatcher;
                 dispatcher.InvokeAsync(async () =>
