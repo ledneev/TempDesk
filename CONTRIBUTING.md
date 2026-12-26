@@ -1,6 +1,6 @@
 # Разработка TempDesk
 
-TempDesk — приложение для Windows 10/11 x64 на C# и WPF.
+TempDesk — приложение для Windows 10/11 x64 на C# и WPF. Код проекта распространяется по [лицензии MIT](LICENSE).
 
 ## Подготовка
 

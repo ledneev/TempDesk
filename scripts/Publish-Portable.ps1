@@ -35,8 +35,8 @@ try {
 
     $exe = Get-Item -LiteralPath (Join-Path $folder 'TempDesk.exe')
     if ($exe.VersionInfo.ProductVersion -ne $version) { throw 'Product version mismatch' }
-    foreach ($dll in @('coreclr.dll', 'hostfxr.dll', 'PresentationCore.dll', 'ClosedXML.dll', 'DocumentFormat.OpenXml.dll')) {
-        if (-not (Test-Path -LiteralPath (Join-Path $folder $dll))) { throw "Missing $dll" }
+    foreach ($file in @('coreclr.dll', 'hostfxr.dll', 'PresentationCore.dll', 'ClosedXML.dll', 'DocumentFormat.OpenXml.dll', 'LICENSE.txt')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $folder $file) -PathType Leaf)) { throw "Missing $file" }
     }
     $notices = Join-Path $folder 'third-party'
     Copy-Item -LiteralPath 'docs\third-party' -Destination $notices -Recurse

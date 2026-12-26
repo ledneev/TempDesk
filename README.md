@@ -122,6 +122,10 @@ dotnet publish TempDesk\TempDesk.csproj -c Release -r win-x64 --self-contained t
 
 ## Для разработчика
 
-[Участие в разработке](CONTRIBUTING.md) · [Устройство приложения](ARCHITECTURE.md) · [Планы](ROADMAP.md) · [Изменения](CHANGELOG.md) · [Правила для ассистентов](AGENTS.md) · [Сторонние компоненты](docs/third-party/README.md)
+[Участие в разработке](CONTRIBUTING.md) · [Устройство приложения](ARCHITECTURE.md) · [Планы](ROADMAP.md) · [Изменения](CHANGELOG.md) · [Правила для ассистентов](AGENTS.md)
 
-Лицензия на исходный код TempDesk владельцем проекта не выбрана.
+## Лицензия
+
+Код TempDesk распространяется по [лицензии MIT](LICENSE). При сборке из текущих исходников файл `LICENSE.txt` копируется в папку с `TempDesk.exe`.
+
+Для [сторонних компонентов](docs/third-party/README.md) действуют их собственные лицензии.

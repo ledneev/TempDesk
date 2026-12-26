@@ -10,6 +10,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>0.1.0</Version>
     <Product>TempDesk</Product>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>Локальный менеджер временных файлов</Description>
     <NeutralLanguage>ru</NeutralLanguage>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
@@ -22,6 +23,7 @@
     <Using Remove="System.Drawing" />
     <Using Include="System.IO" />
     <InternalsVisibleTo Include="TempDesk.Tests" />
+    <None Include="..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Resource Include="Resources\Icons\TempDesk.ico" />
     <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
