@@ -1,4 +1,4 @@
-TempDesk 0.1.0 for Windows x64
+TempDesk 0.1.1 for Windows x64
 
 Русская версия — PORTABLE.txt.
 
@@ -11,7 +11,9 @@ Important. By default, TempDesk warns you when you exit and permanently deletes 
 
 After you drag a file out or copy it to the clipboard, TempDesk allows 120 seconds for the transfer by default. If an upload takes longer, wait for it to finish before exiting or pin the file first. TempDesk cannot tell when an upload finishes. Pending cleanup resumes on the next launch. If closing the window minimizes the app to the system tray, choose “Выход” (Exit) from the tray menu to quit.
 
-Open “Настройки” (Settings) to change storage, what happens when you close the window, cleanup, the theme, or the global shortcut. By default, TempDesk stores your data locally in %LOCALAPPDATA%\TempDesk. Moving the program folder leaves your files and settings in place. Before removing TempDesk, save any documents you need outside its storage folder and disable launch at sign-in if you enabled it.
+Open “Настройки” (Settings) → “Внешний вид” (Appearance) to choose a theme and accent color. Pick a preset, select “Как в Windows” (Use the Windows accent), or enter a custom #RRGGBB value. Click “Сохранить” (Save) to keep the new color or “Отмена” (Cancel) to restore the previous one.
+
+Settings also lets you change storage, what happens when you close the window, cleanup, and the global shortcut. By default, TempDesk stores your data locally in %LOCALAPPDATA%\TempDesk. Moving the program folder leaves your files and settings in place. Before removing TempDesk, save any documents you need outside its storage folder and disable launch at sign-in if you enabled it.
 
 The package includes the .NET runtime. You can create files without installing .NET or Microsoft Office. To view or edit a file, use an app associated with its extension. The executable is unsigned.
 

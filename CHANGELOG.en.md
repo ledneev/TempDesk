@@ -2,9 +2,9 @@
 
 [Русский](CHANGELOG.md) · **English**
 
-## Unreleased
+## 0.1.1 — December 26, 2026
 
-- Appearance settings now include an accent color: presets, the Windows accent, or a custom `#RRGGBB` value. The color applies to buttons, file icons, and in-window artwork.
+- In Settings → Appearance, choose one of eight presets, use the Windows accent, or enter a custom `#RRGGBB` color. Buttons, file icons, and artwork update immediately. Cancel restores the previous color. Thanks to [@pestov-dev for PR #1](https://github.com/ledneev/TempDesk/pull/1).
 - TempDesk is now licensed under the [MIT License](LICENSE). Builds include `LICENSE.txt` alongside `TempDesk.exe`.
 - Added [English documentation](README.en.md). The portable archive includes quick start guides in Russian and English.
 

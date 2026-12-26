@@ -3,7 +3,7 @@
 [Русский](README.md) · **English**
 
 [![Windows CI](https://github.com/ledneev/TempDesk/actions/workflows/ci.yml/badge.svg)](https://github.com/ledneev/TempDesk/actions/workflows/ci.yml)
-[Version 0.1.0 for Windows x64](https://github.com/ledneev/TempDesk/releases/tag/v0.1.0) · [Manual testing](docs/MANUAL-TESTING.en.md) · [Architecture](ARCHITECTURE.en.md)
+[Version 0.1.1 for Windows x64](https://github.com/ledneev/TempDesk/releases/tag/v0.1.1) · [Manual testing](docs/MANUAL-TESTING.en.md) · [Architecture](ARCHITECTURE.en.md)
 
 TempDesk turns clipboard contents into files you can share. Copy a range of cells, press **Ctrl+Shift+V**, check the columns, then click **Вставить и создать** (Paste and create). Drag the resulting XLSX file from the list into an app that accepts files.
 
@@ -15,11 +15,11 @@ The interface is in Russian. This guide pairs the labels you see on screen with 
 
 ## Run without installing
 
-1. Download the [ZIP for Windows x64](https://github.com/ledneev/TempDesk/releases/download/v0.1.0/TempDesk-0.1.0-win-x64-portable.zip).
-2. Open the [SHA-256 checksum file](https://github.com/ledneev/TempDesk/releases/download/v0.1.0/TempDesk-0.1.0-win-x64-portable.zip.sha256) and compare the checksum with the `Hash` value from PowerShell.
+1. Download the [ZIP for Windows x64](https://github.com/ledneev/TempDesk/releases/download/v0.1.1/TempDesk-0.1.1-win-x64-portable.zip).
+2. Open the [SHA-256 checksum file](https://github.com/ledneev/TempDesk/releases/download/v0.1.1/TempDesk-0.1.1-win-x64-portable.zip.sha256) and compare the checksum with the `Hash` value from PowerShell.
 
    ```powershell
-   Get-FileHash .\TempDesk-0.1.0-win-x64-portable.zip -Algorithm SHA256
+   Get-FileHash .\TempDesk-0.1.1-win-x64-portable.zip -Algorithm SHA256
    ```
 
 3. Extract the **entire** archive to a local drive. Keep the libraries alongside `TempDesk.exe`.

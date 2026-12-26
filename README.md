@@ -3,7 +3,7 @@
 **Русский** · [English](README.en.md)
 
 [![Windows CI](https://github.com/ledneev/TempDesk/actions/workflows/ci.yml/badge.svg)](https://github.com/ledneev/TempDesk/actions/workflows/ci.yml)
-[Версия 0.1.0 для Windows x64](https://github.com/ledneev/TempDesk/releases/tag/v0.1.0) · [Ручная проверка](docs/MANUAL-TESTING.md) · [Архитектура](ARCHITECTURE.md)
+[Версия 0.1.1 для Windows x64](https://github.com/ledneev/TempDesk/releases/tag/v0.1.1) · [Ручная проверка](docs/MANUAL-TESTING.md) · [Архитектура](ARCHITECTURE.md)
 
 TempDesk превращает скопированные данные в файл для отправки. Скопируйте диапазон таблицы, нажмите **Ctrl+Shift+V**, проверьте столбцы и нажмите **«Вставить и создать»**. Перетащите готовый XLSX из списка в приложение, которое принимает файлы.
 
@@ -13,11 +13,11 @@ TempDesk работает локально. Для создания докуме
 
 ## Запуск без установки
 
-1. Скачайте [ZIP для Windows x64](https://github.com/ledneev/TempDesk/releases/download/v0.1.0/TempDesk-0.1.0-win-x64-portable.zip).
-2. Откройте [файл с контрольной суммой SHA-256](https://github.com/ledneev/TempDesk/releases/download/v0.1.0/TempDesk-0.1.0-win-x64-portable.zip.sha256) и сравните её со значением `Hash` в выводе PowerShell.
+1. Скачайте [ZIP для Windows x64](https://github.com/ledneev/TempDesk/releases/download/v0.1.1/TempDesk-0.1.1-win-x64-portable.zip).
+2. Откройте [файл с контрольной суммой SHA-256](https://github.com/ledneev/TempDesk/releases/download/v0.1.1/TempDesk-0.1.1-win-x64-portable.zip.sha256) и сравните её со значением `Hash` в выводе PowerShell.
 
    ```powershell
-   Get-FileHash .\TempDesk-0.1.0-win-x64-portable.zip -Algorithm SHA256
+   Get-FileHash .\TempDesk-0.1.1-win-x64-portable.zip -Algorithm SHA256
    ```
 
 3. Распакуйте **весь** архив на локальный диск. Оставьте библиотеки рядом с `TempDesk.exe`.

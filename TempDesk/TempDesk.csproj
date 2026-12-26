@@ -8,7 +8,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Resources\Icons\TempDesk.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Product>TempDesk</Product>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Description>Локальный менеджер временных файлов</Description>
