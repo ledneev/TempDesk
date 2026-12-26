@@ -11,7 +11,7 @@ TempDesk работает локально. Для создания докуме
 
 ## Запуск без установки
 
-1. Скачайте [ZIP для Windows x64](https://github.com/ledneev/TempDesk/releases/download/v0.1.0/TempDesk-0.1.0-win-x64-portable.zip) из приватного репозитория. Доступ выдаёт владелец проекта.
+1. Скачайте [ZIP для Windows x64](https://github.com/ledneev/TempDesk/releases/download/v0.1.0/TempDesk-0.1.0-win-x64-portable.zip).
 2. Распакуйте **весь** архив на локальный диск. Оставьте библиотеки рядом с `TempDesk.exe`.
 3. Откройте `TempDesk.exe`. В комплекте уже есть .NET 10 и WPF. Устанавливать SDK для запуска не нужно.
 4. Чтобы проверить скачанный архив, сравните результат команды с файлом `.sha256` у релиза.
@@ -79,7 +79,7 @@ Get-FileHash .\TempDesk-0.1.0-win-x64-portable.zip -Algorithm SHA256
 
 ## Сборка из исходников
 
-Понадобятся Git, доступ на чтение приватного репозитория и [SDK .NET 10 x64 для Windows](https://dotnet.microsoft.com/download/dotnet/10.0). Для работы в Visual Studio выберите компонент разработки классических приложений .NET. Подойдёт и Rider с поддержкой .NET 10. Установка сторонних пакетов вручную не требуется. На первом восстановлении потребуется доступ к NuGet или заполненный локальный кэш.
+Понадобятся Git и [SDK .NET 10 x64 для Windows](https://dotnet.microsoft.com/download/dotnet/10.0). Для работы в Visual Studio выберите компонент разработки классических приложений .NET. Подойдёт и Rider с поддержкой .NET 10. Установка сторонних пакетов вручную не требуется. На первом восстановлении потребуется доступ к NuGet или заполненный локальный кэш.
 
 ```powershell
 git clone https://github.com/ledneev/TempDesk.git
