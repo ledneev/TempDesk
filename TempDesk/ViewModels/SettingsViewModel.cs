@@ -50,10 +50,21 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial bool AutoStart { get; set; }
     [ObservableProperty] public partial string Hotkey { get; set; }
     [ObservableProperty] public partial int ThemeIndex { get; set; }
-    [ObservableProperty] public partial string Accent { get; set; }
-    [ObservableProperty] public partial string AccentHex { get; set; }
+    [ObservableProperty] public partial string Accent { get; private set; }
     [ObservableProperty] public partial string? Error { get; set; }
     [ObservableProperty] public partial bool Busy { get; set; }
+
+    private string _accentHex;
+    public string AccentHex
+    {
+        get => _accentHex;
+        set
+        {
+            if (SetProperty(ref _accentHex, value) && AccentColors.TryCanonical(value, out string accent) &&
+                accent != AccentColors.SystemAccent)
+                Accent = accent;
+        }
+    }
 
     public SettingsViewModel(AppSettings settings, long totalBytes, Func<AppSettings, Task> save)
     {
@@ -72,8 +83,7 @@ public partial class SettingsViewModel : ObservableObject
         Accents = [.. AccentColors.Presets.Select(preset =>
             new AccentOption(preset.Id, L.Get(preset.NameKey), AccentColors.Resolve(preset.Id)))];
         Accent = AccentColors.IsKnown(settings.Accent) ? AccentColors.Canonical(settings.Accent) : AccentColors.Default;
-        AccentHex = AccentColors.Hex(AccentColors.Resolve(Accent));
-        MarkAccent();
+        _accentHex = AccentColors.Hex(AccentColors.Resolve(Accent));
     }
 
     partial void OnParentChanged(string value) => OnPropertyChanged(nameof(Root));
@@ -81,16 +91,11 @@ public partial class SettingsViewModel : ObservableObject
     partial void OnBusyChanged(bool value) => OnPropertyChanged(nameof(Ready));
     partial void OnErrorChanged(string? value) => OnPropertyChanged(nameof(HasError));
     partial void OnHotkeyChanged(string value) => OnPropertyChanged(nameof(DisplayHotkey));
+
     partial void OnAccentChanged(string value)
     {
-        AccentHex = AccentColors.Hex(AccentColors.Resolve(value));
-        MarkAccent();
-    }
-
-    partial void OnAccentHexChanged(string value)
-    {
-        if (AccentColors.TryCanonical(value, out string accent) && accent != AccentColors.SystemAccent && accent != Accent)
-            Accent = accent;
+        foreach (var option in Accents)
+            option.Selected = option.Id == value;
     }
 
     [RelayCommand]
@@ -100,6 +105,8 @@ public partial class SettingsViewModel : ObservableObject
             return;
         Error = null;
         Accent = accent;
+        // Showing the Windows swatch's current RGB must not turn it into a fixed color.
+        SetProperty(ref _accentHex, AccentColors.Hex(AccentColors.Resolve(accent)), nameof(AccentHex));
     }
 
     [RelayCommand]
@@ -125,14 +132,14 @@ public partial class SettingsViewModel : ObservableObject
         {
             if (!int.TryParse(Delay, NumberStyles.None, CultureInfo.InvariantCulture, out int seconds) || seconds is < 0 or > 86400)
                 throw new ArgumentException("Введите задержку от 0 до 86 400 секунд.");
-            if (!TrySaveAccent(out string accent))
+            if (!AccentColors.TryCanonical(AccentHex, out string typed) || typed == AccentColors.SystemAccent)
                 throw new ArgumentException("Укажите акцентный цвет как #RRGGBB или выберите готовый вариант.");
             var value = new AppSettings
             {
                 StorageParent = LocalPaths.Normalize(Parent), Cleanup = (CleanupMode)Mode,
                 WarnOnExit = Warn, SweepOnStartup = Sweep, TransferDelaySeconds = seconds,
                 CloseToTray = ToTray, StartHidden = StartHidden, LaunchAtLogin = AutoStart,
-                Hotkey = Hotkey, Theme = (ThemeMode)ThemeIndex, Accent = accent
+                Hotkey = Hotkey, Theme = (ThemeMode)ThemeIndex, Accent = Accent
             };
             await _save(value);
         }
@@ -140,21 +147,5 @@ public partial class SettingsViewModel : ObservableObject
         finally { Busy = false; }
         if (!HasError)
             Saved?.Invoke();
-    }
-
-    private bool TrySaveAccent(out string accent)
-    {
-        accent = AccentColors.Default;
-        if (!AccentColors.TryCanonical(AccentHex, out string typed))
-            return false;
-        string systemHex = AccentColors.Hex(AccentColors.Resolve(AccentColors.SystemAccent));
-        accent = Accent == AccentColors.SystemAccent && typed == systemHex ? AccentColors.SystemAccent : typed;
-        return true;
-    }
-
-    private void MarkAccent()
-    {
-        foreach (var option in Accents)
-            option.Selected = option.Id == Accent;
     }
 }

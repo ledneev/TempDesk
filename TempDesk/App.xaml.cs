@@ -128,9 +128,10 @@ public partial class App : Application
     {
         Dispatcher.InvokeAsync(() =>
         {
-            if (_window?.Model.Settings.Theme == Models.ThemeMode.System &&
+            if (_window?.Model.Settings is { } settings &&
+                (settings.Theme == Models.ThemeMode.System || ThemeService.Accent == AccentColors.SystemAccent) &&
                 !_window.OwnedWindows.OfType<SettingsWindow>().Any())
-                ThemeService.Apply(Models.ThemeMode.System, _window.Model.Settings.Accent);
+                ThemeService.Apply(settings.Theme, settings.Accent);
         });
     }
 
