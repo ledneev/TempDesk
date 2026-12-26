@@ -1,5 +1,7 @@
 # TempDesk
 
+**Русский** · [English](README.en.md)
+
 [![Windows CI](https://github.com/ledneev/TempDesk/actions/workflows/ci.yml/badge.svg)](https://github.com/ledneev/TempDesk/actions/workflows/ci.yml)
 [Версия 0.1.0 для Windows x64](https://github.com/ledneev/TempDesk/releases/tag/v0.1.0) · [Ручная проверка](docs/MANUAL-TESTING.md) · [Архитектура](ARCHITECTURE.md)
 
@@ -12,13 +14,14 @@ TempDesk работает локально. Для создания докуме
 ## Запуск без установки
 
 1. Скачайте [ZIP для Windows x64](https://github.com/ledneev/TempDesk/releases/download/v0.1.0/TempDesk-0.1.0-win-x64-portable.zip).
-2. Распакуйте **весь** архив на локальный диск. Оставьте библиотеки рядом с `TempDesk.exe`.
-3. Откройте `TempDesk.exe`. В комплекте уже есть .NET 10 и WPF. Устанавливать SDK для запуска не нужно.
-4. Чтобы проверить скачанный архив, сравните результат команды с файлом `.sha256` у релиза.
+2. Откройте [файл с контрольной суммой SHA-256](https://github.com/ledneev/TempDesk/releases/download/v0.1.0/TempDesk-0.1.0-win-x64-portable.zip.sha256) и сравните её со значением `Hash` в выводе PowerShell.
 
-```powershell
-Get-FileHash .\TempDesk-0.1.0-win-x64-portable.zip -Algorithm SHA256
-```
+   ```powershell
+   Get-FileHash .\TempDesk-0.1.0-win-x64-portable.zip -Algorithm SHA256
+   ```
+
+3. Распакуйте **весь** архив на локальный диск. Оставьте библиотеки рядом с `TempDesk.exe`.
+4. Откройте `TempDesk.exe`. В комплекте уже есть .NET 10 и WPF. Устанавливать SDK для запуска не нужно.
 
 Сборка не подписана сертификатом издателя. Целевая платформа — Windows 10/11 x64. Проверки на пользовательском компьютере проводились в Windows 11 Pro x64.
 
@@ -104,7 +107,7 @@ dotnet test TempDesk.sln -c Release --no-build
 dotnet publish TempDesk\TempDesk.csproj -c Release -r win-x64 --self-contained true --no-restore -p:PublishTrimmed=false -p:DebugType=None -o .\artifacts\publish
 ```
 
-Для передачи другому пользователю запустите скрипт из корня решения. Он восстановит зафиксированные зависимости, соберёт Release, запустит тесты и подготовит папку, ZIP, уведомления о сторонних компонентах и SHA-256 в `artifacts`.
+Для передачи другому пользователю запустите скрипт из корня решения. Он восстановит зафиксированные зависимости, соберёт Release и запустит тесты. В `artifacts` появятся папка со сборкой, ZIP и контрольная сумма SHA-256. В комплект входят [русская](docs/PORTABLE.txt) и [английская](docs/PORTABLE.en.txt) инструкции, лицензия и уведомления о сторонних компонентах.
 
 ```powershell
 .\scripts\Publish-Portable.ps1

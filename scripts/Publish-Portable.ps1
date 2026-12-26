@@ -40,7 +40,7 @@ try {
     }
     $notices = Join-Path $folder 'third-party'
     Copy-Item -LiteralPath 'docs\third-party' -Destination $notices -Recurse
-    Copy-Item -LiteralPath 'docs\PORTABLE.txt' -Destination $folder
+    Copy-Item -LiteralPath 'docs\PORTABLE.txt', 'docs\PORTABLE.en.txt' -Destination $folder
 
     $config = Get-Content -LiteralPath (Join-Path $folder 'TempDesk.runtimeconfig.json') -Raw | ConvertFrom-Json
     $packages = ((& dotnet nuget locals global-packages --list | Select-Object -Last 1) -replace '^[^:]+:\s*', '').Trim()

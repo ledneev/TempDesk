@@ -1,5 +1,7 @@
 TempDesk 0.1.0 для Windows x64
 
+For English, see PORTABLE.en.txt.
+
 1. Распакуйте всю папку из архива на локальный диск.
 2. Запустите TempDesk.exe. Сохраняйте библиотеки рядом с программой.
 3. Скопируйте таблицу или текст и нажмите Ctrl+Shift+V. В окне TempDesk работает и Ctrl+V.
