@@ -25,4 +25,25 @@
     <SolidColorBrush x:Key="WarnSoftBrush" Color="#FFF5E2"/>
     <SolidColorBrush x:Key="ShadowBrush" Color="#240E2249"/>
     <SolidColorBrush x:Key="AccentLineBrush" Color="#C7D9FC"/>
+    <Color x:Key="ArtLightColor">#4A8BFF</Color>
+    <Color x:Key="ArtGlowColor">#79AAFF</Color>
+    <Color x:Key="ArtDeepColor">#194AD1</Color>
+    <Color x:Key="ArtColor">#3772EB</Color>
+    <SolidColorBrush x:Key="ArtBrush" Color="#3772EB"/>
+    <SolidColorBrush x:Key="ArtMidBrush" Color="#548BF1"/>
+    <SolidColorBrush x:Key="ArtBoltBrush" Color="#2B62E6"/>
+    <SolidColorBrush x:Key="ArtPaleBrush" Color="#B7D8FF"/>
+    <SolidColorBrush x:Key="ArtPaperBrush" Color="#EBF3FF"/>
+    <SolidColorBrush x:Key="ArtPaperLineBrush" Color="#92AFE5"/>
+    <SolidColorBrush x:Key="ArtStrokeBrush" Color="#A9C6FD"/>
+    <SolidColorBrush x:Key="ArtSoftStrokeBrush" Color="#ABC8FF"/>
+    <SolidColorBrush x:Key="ArtFoldBrush" Color="#D0E0FE"/>
+    <SolidColorBrush x:Key="ArtShadowBrush" Color="#19628DE1"/>
+    <SolidColorBrush x:Key="FileExcelBrush" Color="#15845C"/>
+    <SolidColorBrush x:Key="FileWordBrush" Color="#316ACD"/>
+    <SolidColorBrush x:Key="FileJsonBrush" Color="#B16513"/>
+    <SolidColorBrush x:Key="FileImageBrush" Color="#8555C5"/>
+    <SolidColorBrush x:Key="FilePdfBrush" Color="#CE4854"/>
+    <SolidColorBrush x:Key="FileMdBrush" Color="#0C829C"/>
+    <SolidColorBrush x:Key="FileTextBrush" Color="#617592"/>
 </ResourceDictionary>

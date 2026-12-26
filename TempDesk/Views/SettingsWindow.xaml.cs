@@ -19,16 +19,18 @@ public partial class SettingsWindow : DialogWindow
         InitializeComponent();
         DataContext = vm;
         var originalTheme = (Models.ThemeMode)vm.ThemeIndex;
+        string originalAccent = vm.Accent;
         vm.Saved += () => DialogResult = true;
         vm.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(vm.ThemeIndex) && vm.ThemeIndex >= 0)
-                ThemeService.Apply((Models.ThemeMode)vm.ThemeIndex);
+            if ((e.PropertyName == nameof(vm.ThemeIndex) && vm.ThemeIndex >= 0) ||
+                e.PropertyName == nameof(vm.Accent))
+                ThemeService.Apply((Models.ThemeMode)vm.ThemeIndex, vm.Accent);
         };
         Closed += (_, _) =>
         {
             if (DialogResult != true)
-                ThemeService.Apply(originalTheme);
+                ThemeService.Apply(originalTheme, originalAccent);
         };
     }
 

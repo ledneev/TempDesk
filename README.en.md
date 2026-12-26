@@ -79,7 +79,7 @@ By default, TempDesk uses `%LOCALAPPDATA%\TempDesk`. Each launch creates a folde
 - After you drag a file out or copy it to the clipboard, TempDesk allows 120 seconds for the transfer by default. You can set this delay from 0 to 86,400 seconds. Dropping a file does not confirm that an upload has finished.
 - Locked files and files still within the transfer delay stay on disk. TempDesk checks the cleanup queue every 30 seconds while running. The timer stops on exit. On the next launch, the queue resumes if checking previous sessions is enabled and cleanup is set to an automatic or confirmation mode.
 - You can set the window to minimize to the system tray on close. This leaves your files in place. To quit, choose **Выход** (Exit) from the tray menu. Starting TempDesk again brings the existing window to the front.
-- Choose the system, light, or dark theme. You can start minimized, change or disable the global shortcut, and launch TempDesk at Windows sign-in. Launch at sign-in is off by default.
+- Choose the system, light, or dark theme and an accent color. You can start minimized, change or disable the global shortcut, and launch TempDesk at Windows sign-in. Launch at sign-in is off by default.
 - If the settings file is damaged, TempDesk switches to confirmation mode and disables automatic checks of previous sessions. Review and save the settings again.
 
 ## Build from source

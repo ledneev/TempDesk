@@ -68,7 +68,7 @@ For each receiving app, drag one file, then two selected rows. Check names, exte
 - [ ] Test JSON with and without indentation. For invalid JSON, the option should be unavailable with an explanation. Confirm that incompatible image and text formats are disabled.
 - [ ] Check F2, F5, Enter, Delete, Ctrl+A, Ctrl+N, and Ctrl+V. While editing a name, Ctrl+A, Ctrl+C, Ctrl+V, and Delete should operate on the text.
 - [ ] Check the right-click menu, the **…** button, opening the file location, and **Сохранить как…** (Save as). An existing external file must remain intact.
-- [ ] Change the theme, cancel the settings dialog, and confirm the previous palette returns. Repeat and save the change. Test the minimum window size, maximized view, and display scaling at 100%, 125%, 150%, and 200%.
+- [ ] Change the theme and accent color, cancel the settings dialog, and confirm the previous palette returns. Repeat and save the change, including a custom `#RRGGBB` value and the Windows accent. Test the minimum window size, maximized view, and display scaling at 100%, 125%, 150%, and 200%.
 - [ ] Change the global shortcut. Test a shortcut already in use, disabling it with Backspace, and persistence across restarts. TempDesk must leave Ctrl+C and Ctrl+V alone outside the app.
 - [ ] Test the tray menu, restoring the window from the tray, minimizing to the tray on close, starting minimized, and explicitly choosing **Выход** (Exit). Test launch at sign-in only in an isolated test profile. Restore the original setting afterward.
 

@@ -70,10 +70,11 @@ public sealed class StoragePrimitiveTests : TempFolder
         var settings = Defaults with
         {
             Cleanup = CleanupMode.Manual, TransferDelaySeconds = 13, WarnOnExit = false,
-            Theme = ThemeMode.Dark, Hotkey = "Ctrl+Alt+K", CloseToTray = true
+            Theme = ThemeMode.Dark, Hotkey = "Ctrl+Alt+K", CloseToTray = true, Accent = "#0F766E"
         };
         service.Save(settings);
         Assert.Equal(settings, service.Load());
+        Assert.Throws<ArgumentException>(() => service.Save(settings with { Accent = "blue" }));
         File.WriteAllText(service.SettingsPath, "{broken");
         var fallback = service.Load();
         Assert.True(service.Recovered);

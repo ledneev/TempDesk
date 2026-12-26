@@ -88,6 +88,18 @@
   <data name="Light" xml:space="preserve"><value>Светлая</value></data>
   <data name="Dark" xml:space="preserve"><value>Тёмная</value></data>
   <data name="ThemeHint" xml:space="preserve"><value>Системная тема следует настройкам Windows.</value></data>
+  <data name="Accent" xml:space="preserve"><value>Акцентный цвет</value></data>
+  <data name="AccentHint" xml:space="preserve"><value>Цвет кнопок, выделения, иконок и картинок в окне. Можно взять цвет Windows или указать свой в формате #RRGGBB.</value></data>
+  <data name="AccentCustom" xml:space="preserve"><value>Свой цвет</value></data>
+  <data name="AccentSystem" xml:space="preserve"><value>Как в Windows</value></data>
+  <data name="AccentBlue" xml:space="preserve"><value>Синий</value></data>
+  <data name="AccentIndigo" xml:space="preserve"><value>Индиго</value></data>
+  <data name="AccentViolet" xml:space="preserve"><value>Фиолетовый</value></data>
+  <data name="AccentPink" xml:space="preserve"><value>Розовый</value></data>
+  <data name="AccentRed" xml:space="preserve"><value>Красный</value></data>
+  <data name="AccentOrange" xml:space="preserve"><value>Оранжевый</value></data>
+  <data name="AccentTeal" xml:space="preserve"><value>Бирюзовый</value></data>
+  <data name="AccentGreen" xml:space="preserve"><value>Зелёный</value></data>
   <data name="OnExit" xml:space="preserve"><value>При выходе</value></data>
   <data name="WithConfirmation" xml:space="preserve"><value>С подтверждением</value></data>
   <data name="Manual" xml:space="preserve"><value>Только вручную</value></data>

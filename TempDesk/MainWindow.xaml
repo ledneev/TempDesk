@@ -58,14 +58,14 @@
                             <Rectangle RadiusX="15" RadiusY="15" Width="64" Height="64">
                                 <Rectangle.Fill>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint=".7,1">
-                                        <GradientStop Color="#4A8BFF" Offset="0"/>
-                                        <GradientStop Color="#194AD1" Offset="1"/>
+                                        <GradientStop Color="{DynamicResource ArtLightColor}" Offset="0"/>
+                                        <GradientStop Color="{DynamicResource ArtDeepColor}" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Rectangle.Fill>
                             </Rectangle>
-                            <Path Fill="#B7D8FF" Data="M12 20 Q12 16 16 16 H26 L32 22 H48 Q52 22 52 26 V42 Q52 46 48 46 H16 Q12 46 12 42 Z"/>
+                            <Path Fill="{DynamicResource ArtPaleBrush}" Data="M12 20 Q12 16 16 16 H26 L32 22 H48 Q52 22 52 26 V42 Q52 46 48 46 H16 Q12 46 12 42 Z"/>
                             <Path Fill="White" Data="M10 28 Q10 25 14 25 H50 Q54 25 54 28 L51 45 Q50.5 49 46 49 H18 Q13.5 49 13 45 Z"/>
-                            <Path Fill="#2B62E6" Data="M33 27 L24 38 H31 L29 46 40 34 H33 Z"/>
+                            <Path Fill="{DynamicResource ArtBoltBrush}" Data="M33 27 L24 38 H31 L29 46 40 34 H33 Z"/>
                         </Canvas>
                     </Viewbox>
                     <TextBlock Text="TempDesk" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="21" FontWeight="SemiBold"
@@ -177,11 +177,50 @@
                                             </Grid.ColumnDefinitions>
                                             <DockPanel Margin="0,0,12,0">
                                                 <Grid Width="30" Height="35" Margin="0,0,12,0">
-                                                    <Path Data="M6 1 H18 L27 10 V30 Q27 34 23 34 H6 Q2 34 2 30 V5 Q2 1 6 1 Z"
-                                                          Fill="{Binding Color}" Opacity=".12"/>
-                                                    <Path Data="M6 1 H18 L27 10 V30 Q27 34 23 34 H6 Q2 34 2 30 V5 Q2 1 6 1 Z M18 1 V8 Q18 10 20 10 H27"
-                                                          Stroke="{Binding Color}" StrokeThickness="1.25" StrokeLineJoin="Round"/>
-                                                    <Border Background="{Binding Color}" Height="15" VerticalAlignment="Top" CornerRadius="3" Margin="0,14,2,0">
+                                                    <Grid.Resources>
+                                                        <Style x:Key="FileGlyphFill" TargetType="Path">
+                                                            <Setter Property="Fill" Value="{DynamicResource FileTextBrush}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="X"><Setter Property="Fill" Value="{DynamicResource FileExcelBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="CSV"><Setter Property="Fill" Value="{DynamicResource FileExcelBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="W"><Setter Property="Fill" Value="{DynamicResource FileWordBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="{}{ }"><Setter Property="Fill" Value="{DynamicResource FileJsonBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="IMG"><Setter Property="Fill" Value="{DynamicResource FileImageBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="PDF"><Setter Property="Fill" Value="{DynamicResource FilePdfBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="M↓"><Setter Property="Fill" Value="{DynamicResource FileMdBrush}"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                        <Style x:Key="FileGlyphStroke" TargetType="Path" BasedOn="{StaticResource FileGlyphFill}">
+                                                            <Setter Property="Fill" Value="{x:Null}"/>
+                                                            <Setter Property="Stroke" Value="{DynamicResource FileTextBrush}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="X"><Setter Property="Stroke" Value="{DynamicResource FileExcelBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="CSV"><Setter Property="Stroke" Value="{DynamicResource FileExcelBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="W"><Setter Property="Stroke" Value="{DynamicResource FileWordBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="{}{ }"><Setter Property="Stroke" Value="{DynamicResource FileJsonBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="IMG"><Setter Property="Stroke" Value="{DynamicResource FileImageBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="PDF"><Setter Property="Stroke" Value="{DynamicResource FilePdfBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="M↓"><Setter Property="Stroke" Value="{DynamicResource FileMdBrush}"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                        <Style x:Key="FileGlyphBadge" TargetType="Border">
+                                                            <Setter Property="Background" Value="{DynamicResource FileTextBrush}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="X"><Setter Property="Background" Value="{DynamicResource FileExcelBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="CSV"><Setter Property="Background" Value="{DynamicResource FileExcelBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="W"><Setter Property="Background" Value="{DynamicResource FileWordBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="{}{ }"><Setter Property="Background" Value="{DynamicResource FileJsonBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="IMG"><Setter Property="Background" Value="{DynamicResource FileImageBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="PDF"><Setter Property="Background" Value="{DynamicResource FilePdfBrush}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Mark}" Value="M↓"><Setter Property="Background" Value="{DynamicResource FileMdBrush}"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Grid.Resources>
+                                                    <Path Style="{StaticResource FileGlyphFill}" Opacity=".12"
+                                                          Data="M6 1 H18 L27 10 V30 Q27 34 23 34 H6 Q2 34 2 30 V5 Q2 1 6 1 Z"/>
+                                                    <Path Style="{StaticResource FileGlyphStroke}" StrokeThickness="1.25" StrokeLineJoin="Round"
+                                                          Data="M6 1 H18 L27 10 V30 Q27 34 23 34 H6 Q2 34 2 30 V5 Q2 1 6 1 Z M18 1 V8 Q18 10 20 10 H27"/>
+                                                    <Border Style="{StaticResource FileGlyphBadge}" Height="15" VerticalAlignment="Top" CornerRadius="3" Margin="0,14,2,0">
                                                         <TextBlock Text="{Binding Mark}" Foreground="White" TextAlignment="Center" FontSize="10"
                                                                    FontWeight="Bold" VerticalAlignment="Center"/>
                                                     </Border>

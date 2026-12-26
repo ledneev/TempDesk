@@ -37,9 +37,4 @@ public sealed class FileRow(DeskFile file)
         "PDF" => "PDF",
         _ => Kind.Length > 3 ? Kind[..3] : Kind
     };
-    public string Color => Mark switch
-    {
-        "X" or "CSV" => "#15845C", "W" => "#316ACD", "{ }" => "#B16513",
-        "IMG" => "#8555C5", "PDF" => "#CE4854", "M↓" => "#0C829C", _ => "#617592"
-    };
 }
