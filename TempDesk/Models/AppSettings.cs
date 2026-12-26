@@ -16,4 +16,5 @@ public sealed record AppSettings
     public bool LaunchAtLogin { get; init; }
     public string Hotkey { get; init; } = "Ctrl+Shift+V";
     public ThemeMode Theme { get; init; } = ThemeMode.System;
+    public string Accent { get; init; } = "#235DDC";
 }

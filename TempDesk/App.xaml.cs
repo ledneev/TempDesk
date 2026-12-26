@@ -47,7 +47,7 @@ public partial class App : Application
                 warning = "Выбранная папка недоступна. Используется локальная папка по умолчанию. " + ex.Message;
             }
 
-            ThemeService.Apply(options.Theme);
+            ThemeService.Apply(options.Theme, options.Accent);
             _window = new MainWindow(_storage, options);
             MainWindow = _window;
             _window.Model.EditSettings += ShowSettingsAsync;
@@ -113,7 +113,7 @@ public partial class App : Application
                 _settings!.Save(updated);
             });
             _window.Model.UpdateSettings(updated);
-            ThemeService.Apply(updated.Theme);
+            ThemeService.Apply(updated.Theme, updated.Accent);
         }
         catch
         {
@@ -130,7 +130,7 @@ public partial class App : Application
         {
             if (_window?.Model.Settings.Theme == Models.ThemeMode.System &&
                 !_window.OwnedWindows.OfType<SettingsWindow>().Any())
-                ThemeService.Apply(Models.ThemeMode.System);
+                ThemeService.Apply(Models.ThemeMode.System, _window.Model.Settings.Accent);
         });
     }
 

@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Appearance settings now include an accent color: presets, the Windows accent, or a custom `#RRGGBB` value. The color applies to buttons, file icons, and in-window artwork.
 - TempDesk is now licensed under the [MIT License](LICENSE). Builds include `LICENSE.txt` alongside `TempDesk.exe`.
 - Added [English documentation](README.en.md). The portable archive includes quick start guides in Russian and English.
 

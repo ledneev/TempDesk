@@ -9,12 +9,15 @@ namespace TempDesk.Services.Settings;
 internal static class ThemeService
 {
     internal static bool IsDark { get; private set; }
+    internal static string Accent { get; private set; } = AccentColors.Default;
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
 
-    public static void Apply(ThemeMode mode)
+    public static void Apply(ThemeMode mode, string? accent = null)
     {
+        if (accent is not null)
+            Accent = AccentColors.Canonical(accent);
         bool dark = mode == ThemeMode.Dark;
         if (mode == ThemeMode.System)
         {
@@ -27,10 +30,12 @@ internal static class ThemeService
         }
         IsDark = dark;
         string palette = dark ? "Dark" : "Light";
-        Application.Current.Resources.MergedDictionaries[0] = new ResourceDictionary
+        var dictionary = new ResourceDictionary
         {
             Source = new Uri($"/TempDesk;component/Resources/Themes/{palette}.xaml", UriKind.Relative)
         };
+        AccentColors.Apply(dictionary, dark, Accent);
+        Application.Current.Resources.MergedDictionaries[0] = dictionary;
         foreach (Window window in Application.Current.Windows)
             UpdateFrame(window);
     }

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using TempDesk.Models;
 using TempDesk.Services.Clipboard;
@@ -72,6 +73,15 @@ public sealed class WpfTests : TempFolder
         foreach (var theme in new[] { ThemeMode.Light, ThemeMode.Dark })
         {
             ThemeService.Apply(theme);
+            var original = Assert.IsType<SolidColorBrush>(Application.Current.FindResource("PrimaryBrush")).Color;
+            ThemeService.Apply(theme, "#0F766E");
+            var painted = Assert.IsType<SolidColorBrush>(Application.Current.FindResource("PrimaryBrush")).Color;
+            Assert.NotEqual(original, painted);
+            Assert.Equal(painted, Assert.IsType<SolidColorBrush>(Application.Current.FindResource("FileExcelBrush")).Color);
+            Assert.Equal(painted, Assert.IsType<SolidColorBrush>(Application.Current.FindResource("ArtBrush")).Color);
+            ThemeService.Apply(theme, AccentColors.Default);
+            Assert.Equal(original, Assert.IsType<SolidColorBrush>(Application.Current.FindResource("PrimaryBrush")).Color);
+            Assert.Equal(Color.FromRgb(0x15, 0x84, 0x5C), Assert.IsType<SolidColorBrush>(Application.Current.FindResource("FileExcelBrush")).Color);
             foreach (var view in new Window[] { main, settings, create })
             {
                 var layout = (FrameworkElement)view.Content;

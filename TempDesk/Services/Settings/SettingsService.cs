@@ -42,6 +42,7 @@ public sealed class SettingsService
     {
         LocalPaths.Normalize(value.StorageParent);
         if (!Enum.IsDefined(value.Cleanup) || !Enum.IsDefined(value.Theme) ||
+            !AccentColors.IsKnown(value.Accent) ||
             value.TransferDelaySeconds is < 0 or > 86400 || value.Hotkey is null or { Length: > 64 })
             throw new ArgumentException("Некорректные параметры TempDesk.");
     }

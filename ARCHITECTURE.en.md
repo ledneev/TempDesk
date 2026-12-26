@@ -71,4 +71,4 @@ To add a format, add an `OutputFormat` value, define compatibility in `Clipboard
 
 To add an English interface, create `Resources/Localization/Strings.en.resx` with the same keys, implement English plural selection, and move the remaining hard-coded Russian diagnostic strings out of the services.
 
-Theme changes replace the first palette in `App.xaml`. Keep color references in UI controls dynamic.
+Theme changes replace the first palette in `App.xaml`. After that replacement, `ThemeService` recolors the accent brushes when the selected accent is not the default blue. Keep color references in UI controls dynamic.
